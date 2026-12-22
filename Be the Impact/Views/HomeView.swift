@@ -56,6 +56,12 @@ struct OptionCard: View {
             Spacer()
 
             HStack(alignment: .bottom) {
+                Image(systemName: "chevron.left")
+                    .font(.system(size: 18, weight: .semibold))
+                    .foregroundStyle(foreground)
+
+                Spacer()
+
                 VStack(alignment: .trailing, spacing: 6) {
                     Text(title)
                         .font(.system(size: 22, weight: .bold))
@@ -65,12 +71,6 @@ struct OptionCard: View {
                         .font(.system(size: 16))
                         .foregroundStyle(isSolid ? Color.white.opacity(0.7) : Color.mutedText)
                 }
-
-                Spacer()
-
-                Image(systemName: "chevron.left")
-                    .font(.system(size: 18, weight: .semibold))
-                    .foregroundStyle(foreground)
             }
         }
         .padding(20)
