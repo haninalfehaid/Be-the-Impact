@@ -35,6 +35,14 @@ struct TwoPieceCaptureView: View {
                 .foregroundStyle(AppColors.primary)
                 .accessibilityAddTraits(.isHeader)
 
+            // تطلع بس لو المودل ما قدر يتعرف على القطعة (VoiceOver يعلنها من الـ ViewModel)
+            if let message = viewModel.retryMessage {
+                Text(message)
+                    .font(AppFonts.subheadline)
+                    .foregroundStyle(AppColors.secondaryText)
+                    .transition(.opacity)
+            }
+
             // بطاقة القطعة الأولى تطلع بس في الخطوة الثانية
             if viewModel.currentStep == .second, let first = viewModel.firstPiece {
                 CapturedPieceRow(title: "القطعة الأولى", piece: first)

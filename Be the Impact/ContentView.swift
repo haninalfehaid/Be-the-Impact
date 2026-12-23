@@ -3,7 +3,12 @@ import Playgrounds
 
 struct ContentView: View {
     var body: some View {
-        HomeView()
+        // NavigationStack الوحيد في التطبيق، كل الشاشات تنفتح داخله
+        NavigationStack {
+            HomeView()
+                // نخفي شريط التنقل عشان شكل الرئيسية يبقى مثل ما هو
+                .toolbar(.hidden, for: .navigationBar)
+        }
     }
 }
 
