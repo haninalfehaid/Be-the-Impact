@@ -27,6 +27,19 @@ final class TwoPieceCaptureViewModel {
     /// زر التصوير يتعطل لو المستخدم رفض إذن الكاميرا
     var canCapture: Bool { !isCapturing && !camera.permissionDenied }
 
+    /// بيانات شاشة نتيجة التناسق، من القطعتين اللي تصوروا
+    var matchResult: MatchResult? {
+        guard let firstPiece, let secondPiece else { return nil }
+        return MatchResult(
+            first: MatchPiece(title: "القطعة الأولى", color: firstPiece.color, details: firstPiece.summary),
+            second: MatchPiece(title: "القطعة الثانية", color: secondPiece.color, details: secondPiece.summary),
+            // TODO: النسبة والاقتراحات مؤقتة لين يجهز حساب التناسق
+            percent: 0,
+            rating: "النسبة لم تُحسب بعد",
+            suggestions: []
+        )
+    }
+
     // MARK: - دورة حياة الشاشة
     func onAppear() async {
         await camera.start()
@@ -61,12 +74,19 @@ final class TwoPieceCaptureViewModel {
         }
         retryMessage = nil
 
+        // لون القطعة من نفس الصورة
+        var garmentColor: GarmentColorResult?
+        if let image {
+            garmentColor = await GarmentColorAnalyzer.analyze(image)
+        }
+
         switch currentStep {
         case .first:
-            // TODO: لاحقاً الـ AI يطلع اللون والنقشة من الصورة بدل البيانات التجريبية
+            // TODO: لاحقاً الـ AI يطلع النقشة من الصورة بدل البيانات التجريبية
             var piece = ClothingPiece.sampleFirst
             piece.image = image
             piece.classification = classification
+            applyColor(garmentColor, to: &piece)
             firstPiece = piece
             currentStep = .second
             announce("تم تصوير القطعة الأولى: \(piece.summary). صوّر القطعة الثانية")
@@ -75,9 +95,22 @@ final class TwoPieceCaptureViewModel {
             var piece = ClothingPiece.sampleSecond
             piece.image = image
             piece.classification = classification
+            applyColor(garmentColor, to: &piece)
             secondPiece = piece
             announce("تم تصوير القطعة الثانية: \(piece.summary)")
             goToResult = true
+        }
+    }
+
+    /// يحط اللون الحقيقي بدل التجريبي. بدون صورة (المحاكي) نخلي البيانات التجريبية
+    private func applyColor(_ result: GarmentColorResult?, to piece: inout ClothingPiece) {
+        guard piece.image != nil else { return }
+        if let result {
+            piece.colorName = result.name
+            piece.color = Color(.sRGB, red: result.red, green: result.green, blue: result.blue)
+        } else {
+            piece.colorName = "لون غير معروف"
+            piece.color = AppColors.gray2
         }
     }
 

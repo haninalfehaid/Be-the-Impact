@@ -76,8 +76,9 @@ struct TwoPieceCaptureView: View {
         .task { await viewModel.onAppear() }
         .onDisappear { viewModel.onDisappear() }
         .navigationDestination(isPresented: $viewModel.goToResult) {
-            // TODO: هنا تنحط شاشة نتيجة التناسق لما تجهز
-            Text("نتيجة التناسق")
+            if let result = viewModel.matchResult {
+                MatchResultPage(result: result)
+            }
         }
     }
 }
