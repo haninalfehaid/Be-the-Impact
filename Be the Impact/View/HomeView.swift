@@ -6,6 +6,8 @@ extension Color {
 }
 
 struct HomeView: View {
+    /// لما تصير true تنفتح شاشة فحص قطعة
+    @State private var showScan = false
     /// لما تصير true تنفتح شاشة تصوير القطعتين
     @State private var showTwoPieceCapture = false
 
@@ -17,7 +19,10 @@ struct HomeView: View {
                 icon: "camera",
                 isSolid: true
             ) {
+                showScan = true
             }
+            .accessibilityLabel("فحص قطعة")
+            .accessibilityHint("يفتح الكاميرا لتصوير القطعة")
 
             OptionCard(
                 title: "تناسق قطعتين",
@@ -41,6 +46,11 @@ struct HomeView: View {
         .padding(.top, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white.ignoresSafeArea())
+        .navigationDestination(isPresented: $showScan) {
+            ScanView()
+                // نظهر الشريط هنا عشان يطلع زر الرجوع
+                .toolbar(.visible, for: .navigationBar)
+        }
         .navigationDestination(isPresented: $showTwoPieceCapture) {
             TwoPieceCaptureView()
         }
@@ -97,5 +107,7 @@ struct OptionCard: View {
 }
 
 #Preview {
-    HomeView()
+    NavigationStack {
+        HomeView()
+    }
 }

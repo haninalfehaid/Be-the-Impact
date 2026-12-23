@@ -67,7 +67,7 @@ struct ScanView: View {
             Color("AppGray")
 
             if camera.isRunning {
-                CameraPreview(session: camera.session)
+                ScanCameraPreview(session: camera.session)
                     .accessibilityHidden(true)
             } else {
                 VStack(spacing: 16) {
@@ -80,7 +80,7 @@ struct ScanView: View {
                 .foregroundStyle(Color("AppBlack").opacity(0.7))
             }
 
-            CornerBrackets()
+            ScanCornerBrackets()
                 .stroke(Color(camera.isRunning ? "AppWhite" : "AppBlack"), lineWidth: 4)
                 .padding(24)
                 .accessibilityHidden(true)
@@ -108,7 +108,7 @@ struct ScanView: View {
 }
 
 // يرسم زوايا الإطار الأربع
-struct CornerBrackets: Shape {
+struct ScanCornerBrackets: Shape {
     func path(in rect: CGRect) -> Path {
         let l: CGFloat = 36
         var p = Path()

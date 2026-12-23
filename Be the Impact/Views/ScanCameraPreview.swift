@@ -1,8 +1,8 @@
 import SwiftUI
 import AVFoundation
 
-// يعرض بث الكاميرا
-struct CameraPreview: UIViewRepresentable {
+// يعرض بث الكاميرا في صفحة فحص قطعة
+struct ScanCameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
 
     func makeUIView(context: Context) -> PreviewView {
