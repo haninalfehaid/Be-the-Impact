@@ -3,11 +3,7 @@ import Playgrounds
 
 struct ContentView: View {
     var body: some View {
-        NavigationStack {
-            TwoPieceCaptureView()
-        }
-        .environment(\.layoutDirection, .rightToLeft)
-        .preferredColorScheme(.light)
+        HomeView()
     }
 }
 
