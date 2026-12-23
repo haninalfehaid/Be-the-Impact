@@ -15,8 +15,14 @@ final class TwoPieceCaptureViewModel {
     /// عشان ما ينضغط الزر مرتين ورا بعض
     var isCapturing = false
 
+    /// رسالة تطلع للمستخدم لو ما قدرنا نتعرف على القطعة (nil = ما فيه مشكلة)
+    var retryMessage: String?
+
     let camera = CameraService()
+    private let classifier = ClothingClassifierService()
     let totalSteps = 2
+
+    private static let retryText = "ما قدرت أتعرف على القطعة، صورها مرة ثانية"
 
     /// زر التصوير يتعطل لو المستخدم رفض إذن الكاميرا
     var canCapture: Bool { !isCapturing && !camera.permissionDenied }
@@ -40,11 +46,27 @@ final class TwoPieceCaptureViewModel {
         // على الجوال: صورة حقيقية. على المحاكي: nil لأنه ما فيه كاميرا
         let image = await camera.capturePhoto()
 
+        // المودل يعرف نوع القطعة من نفس الصورة
+        var classification: ClothingClassification?
+        if let image {
+            classification = await classifier.classify(image)
+        }
+
+        // على الجوال: لو النتيجة Other أو الثقة أقل من 0.6 (أو فشل التصوير) نطلب إعادة التصوير
+        // على المحاكي ما فيه كاميرا، فنكمل بدون نوع عشان نقدر نجرب التنقل
+        if camera.isAvailable, classification?.isReliable != true {
+            retryMessage = Self.retryText
+            announce(Self.retryText)
+            return
+        }
+        retryMessage = nil
+
         switch currentStep {
         case .first:
             // TODO: لاحقاً الـ AI يطلع اللون والنقشة من الصورة بدل البيانات التجريبية
             var piece = ClothingPiece.sampleFirst
             piece.image = image
+            piece.classification = classification
             firstPiece = piece
             currentStep = .second
             announce("تم تصوير القطعة الأولى: \(piece.summary). صوّر القطعة الثانية")
@@ -52,7 +74,9 @@ final class TwoPieceCaptureViewModel {
         case .second:
             var piece = ClothingPiece.sampleSecond
             piece.image = image
+            piece.classification = classification
             secondPiece = piece
+            announce("تم تصوير القطعة الثانية: \(piece.summary)")
             goToResult = true
         }
     }
@@ -62,6 +86,7 @@ final class TwoPieceCaptureViewModel {
         currentStep = .first
         firstPiece = nil
         secondPiece = nil
+        retryMessage = nil
         goToResult = false
     }
 

@@ -10,9 +10,16 @@ struct ClothingPiece: Identifiable {
     var colorName: String   // مثال: "أزرق"
     var color: Color        // اللون اللي يطلع في المربع الصغير
     var pattern: String     // مثال: "مخططة بخطوط عمودية"
+    /// نوع القطعة اللي طلّعه مودل ClothesClassifier (nil لو ما انحلّلت، مثل المحاكي)
+    var classification: ClothingClassification?
 
-    /// النص المختصر اللي يطلع تحت اسم القطعة
-    var summary: String { "\(colorName)، \(pattern)" }
+    /// نوع القطعة بالعربي، مثال: "تيشيرت"
+    var typeName: String? { classification?.arabicName }
+
+    /// النص المختصر اللي يطلع تحت اسم القطعة (ويقرأه VoiceOver)
+    var summary: String {
+        [typeName, colorName, pattern].compactMap { $0 }.joined(separator: "، ")
+    }
 }
 
 /// خطوات التصوير

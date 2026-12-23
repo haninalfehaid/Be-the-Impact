@@ -6,6 +6,9 @@ extension Color {
 }
 
 struct HomeView: View {
+    /// لما تصير true تنفتح شاشة تصوير القطعتين
+    @State private var showTwoPieceCapture = false
+
     var body: some View {
         VStack(spacing: 16) {
             OptionCard(
@@ -22,7 +25,10 @@ struct HomeView: View {
                 icon: "square.on.square",
                 isSolid: false
             ) {
+                showTwoPieceCapture = true
             }
+            .accessibilityLabel("تناسق قطعتين")
+            .accessibilityHint("يفتح الكاميرا لتصوير القطعتين")
 
             Text("التحليل تقديري ويتأثر بالإضاءة.")
                 .font(.system(size: 13))
@@ -35,6 +41,9 @@ struct HomeView: View {
         .padding(.top, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white.ignoresSafeArea())
+        .navigationDestination(isPresented: $showTwoPieceCapture) {
+            TwoPieceCaptureView()
+        }
     }
 }
 
