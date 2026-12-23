@@ -1,28 +1,41 @@
-import Combine                       // عشان الصفحة تتحدث لحالها
+import Combine
 @preconcurrency import AVFoundation  // مكتبة الكاميرا
 
 @MainActor
-final class CameraManager: ObservableObject {
-    // هل الكاميرا شغالة؟ الصفحة تراقبه
-    @Published var isRunning = false
-    // الجلسة: توصل العدسة بالتطبيق
-    let session = AVCaptureSession()
-    // مسار خلفي عشان الشاشة ما تعلّق
-    private let queue = DispatchQueue(label: "camera.queue")
+final class CameraManager: NSObject, ObservableObject {
+    @Published var isRunning = false                       // هل البث شغال؟
+    @Published var isDenied = false                        // هل رفض المستخدم الإذن؟
+    let session = AVCaptureSession()                       // توصل العدسة بالتطبيق
+    private let output = AVCapturePhotoOutput()            // يلتقط الصورة
+    private let queue = DispatchQueue(label: "camera.queue") // مسار خلفي
+    private var waiting: CheckedContinuation<Data?, Never>? // اللي ينتظر الصورة
 
     func start() async {
-        // يطلب الإذن، وإذا رفض نوقف
-        guard await AVCaptureDevice.requestAccess(for: .video) else { return }
+        // يطلب الإذن
+        guard await AVCaptureDevice.requestAccess(for: .video) else {
+            isDenied = true
+            return
+        }
 
-        // نوصل العدسة أول مرة فقط
+        // يوصل العدسة ومخرج الصور، أول مرة فقط
         if session.inputs.isEmpty {
             guard let device = AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: .back),
                   let input = try? AVCaptureDeviceInput(device: device),
-                  session.canAddInput(input) else { return }
+                  session.canAddInput(input),
+                  session.canAddOutput(output) else { return }
+            session.beginConfiguration()
+            session.sessionPreset = .photo
             session.addInput(input)
+            session.addOutput(output)
+            // الصورة طولية
+            if let connection = output.connection(with: .video),
+               connection.isVideoRotationAngleSupported(90) {
+                connection.videoRotationAngle = 90
+            }
+            session.commitConfiguration()
         }
 
-        // نشغلها في الخلفية وننتظرها
+        // يشغل الكاميرا في الخلفية
         let session = self.session
         await withCheckedContinuation { done in
             queue.async {
@@ -33,10 +46,36 @@ final class CameraManager: ObservableObject {
         isRunning = session.isRunning
     }
 
-    // نوقفها لما نطلع من الصفحة
     func stop() {
         isRunning = false
+        finish(nil)
         let session = self.session
         queue.async { session.stopRunning() }
+    }
+
+    // يلتقط صورة وينتظرها
+    func capture() async -> Data? {
+        guard isRunning, waiting == nil,
+              output.connection(with: .video)?.isActive == true else { return nil }
+        return await withCheckedContinuation { continuation in
+            waiting = continuation
+            output.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
+        }
+    }
+
+    // يسلم الصورة للي ينتظرها
+    private func finish(_ data: Data?) {
+        waiting?.resume(returning: data)
+        waiting = nil
+    }
+}
+
+extension CameraManager: AVCapturePhotoCaptureDelegate {
+    // Apple تنادي هذي لما تجهز الصورة
+    nonisolated func photoOutput(_ output: AVCapturePhotoOutput,
+                                 didFinishProcessingPhoto photo: AVCapturePhoto,
+                                 error: Error?) {
+        let data = error == nil ? photo.fileDataRepresentation() : nil
+        Task { @MainActor in self.finish(data) }
     }
 }

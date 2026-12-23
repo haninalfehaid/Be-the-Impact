@@ -1,20 +1,19 @@
 import SwiftUI
 import AVFoundation
 
-// يعرض البث داخل SwiftUI
+// يعرض بث الكاميرا
 struct CameraPreview: UIViewRepresentable {
     let session: AVCaptureSession
 
     func makeUIView(context: Context) -> PreviewView {
         let view = PreviewView()
-        view.previewLayer.session = session                // نربطه بالكاميرا
-        view.previewLayer.videoGravity = .resizeAspectFill // يملأ الإطار بدون مط
+        view.previewLayer.session = session
+        view.previewLayer.videoGravity = .resizeAspectFill
         return view
     }
 
     func updateUIView(_ uiView: PreviewView, context: Context) {}
 
-    // عنصر طبقته الأساسية هي بث الكاميرا
     final class PreviewView: UIView {
         override class var layerClass: AnyClass { AVCaptureVideoPreviewLayer.self }
         var previewLayer: AVCaptureVideoPreviewLayer { layer as! AVCaptureVideoPreviewLayer }

@@ -1,80 +1,126 @@
 import SwiftUI
+@preconcurrency import AVFoundation
 
 struct ScanView: View {
+    @StateObject private var camera = CameraManager()
+    @State private var isBusy = false                   // هل فيه تحليل شغال؟
+    @State private var resultText = ""                  // النتيجة
+    @State private var speaker = AVSpeechSynthesizer()  // الناطق
+
     var body: some View {
-        // يرتب العناصر فوق بعض، وبينها مسافة 24
         VStack(spacing: 24) {
             cameraCard
+
+            if !resultText.isEmpty {
+                Text(resultText)
+                    .font(.title2.bold())
+                    .foregroundStyle(Color("AppBlack"))
+                    .multilineTextAlignment(.center)
+            }
+
             shutterButton
         }
-        .padding(.horizontal, 16)               // هامش يمين ويسار
-        .padding(.vertical, 24)                 // مسافة فوق وتحت
-        .background(Color("AppWhite"))          // خلفية الصفحة
-        .navigationTitle("فحص قطعة")            // العنوان فوق
-        .navigationBarTitleDisplayMode(.inline) // عنوان صغير بالوسط
+        .padding(.horizontal, 16)
+        .padding(.vertical, 24)
+        .background(Color("AppWhite"))
+        .navigationTitle("فحص قطعة")
+        .navigationBarTitleDisplayMode(.inline)
+        .task {
+            #if !targetEnvironment(simulator)
+            await camera.start()
+            #endif
+        }
+        .onDisappear { camera.stop() }
     }
 
-    // إطار الكاميرا
+    // MARK: - الخطوات
+
+    // يجيب الصورة، ثم يحللها، ثم ينطق النتيجة
+    private func analyze(_ getImage: () async -> Data?) async {
+        guard !isBusy else { return }
+        isBusy = true
+        resultText = "جاري التحليل…"
+        if let data = await getImage() {
+            resultText = await PatternClassifier.classify(data)
+        } else {
+            resultText = "ما قدرت آخذ الصورة، حاول مرة ثانية"
+        }
+        isBusy = false
+        say(resultText)
+    }
+
+    private func say(_ text: String) {
+        if UIAccessibility.isVoiceOverRunning {
+            // VoiceOver هو اللي ينطق
+            UIAccessibility.post(notification: .announcement, argument: text)
+        } else {
+            let utterance = AVSpeechUtterance(string: text)
+            utterance.voice = AVSpeechSynthesisVoice(language: "ar-SA")
+            speaker.speak(utterance)
+        }
+    }
+
+    // MARK: - إطار الكاميرا
+
     private var cameraCard: some View {
-        // يحط العناصر كطبقات فوق بعض
         ZStack {
-            Color("AppGray")                    // الطبقة 1: الخلفية
+            Color("AppGray")
 
-            VStack(spacing: 16) {               // الطبقة 2: الأيقونة والنص
-                Image(systemName: "camera")     // أيقونة جاهزة من Apple
-                    .font(.largeTitle)
-                    .accessibilityHidden(true)  // VoiceOver يتجاهلها
-                Text("ضع القطعة وحدها داخل الإطار")
-                    .font(.callout)             // نص إطار التصوير حسب دليلك
+            if camera.isRunning {
+                CameraPreview(session: camera.session)
+                    .accessibilityHidden(true)
+            } else {
+                VStack(spacing: 16) {
+                    Image(systemName: "camera")
+                        .font(.largeTitle)
+                        .accessibilityHidden(true)
+                    Text(camera.isDenied ? "فعّل إذن الكاميرا من الإعدادات" : "ضع القطعة وحدها داخل الإطار")
+                        .font(.callout)
+                }
+                .foregroundStyle(Color("AppBlack").opacity(0.7))
             }
-            .foregroundStyle(Color("AppBlack").opacity(0.7))
 
-            CornerBrackets()                    // الطبقة 3: زوايا الإطار
-                .stroke(Color("AppBlack"), lineWidth: 4)
+            CornerBrackets()
+                .stroke(Color(camera.isRunning ? "AppWhite" : "AppBlack"), lineWidth: 4)
                 .padding(24)
                 .accessibilityHidden(true)
         }
-        .clipShape(RoundedRectangle(cornerRadius: 28)) // زوايا دائرية
+        .clipShape(RoundedRectangle(cornerRadius: 28))
     }
 
-    // زر التصوير
+    // MARK: - زر التصوير
+
     private var shutterButton: some View {
         Button {
-            // فاضي الحين، بنضيف التصوير بعدين
+            Task { await analyze { await camera.capture() } }
         } label: {
             ZStack {
-                Circle()                        // الحلقة الخارجية
-                    .strokeBorder(Color("AppBlack"), lineWidth: 4)
-                Circle()                        // الدائرة الداخلية
-                    .fill(Color("AppBlack"))
-                    .padding(8)                 // الفراغ بينهم
+                Circle().strokeBorder(Color("AppBlack"), lineWidth: 4)
+                Circle().fill(Color("AppBlack")).padding(8)
             }
-            .frame(width: 80, height: 80)       // أكبر من الحد الأدنى 44
+            .frame(width: 80, height: 80)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("تصوير القطعة")     // اللي ينطقه VoiceOver
+        .disabled(!camera.isRunning || isBusy)
+        .opacity(camera.isRunning && !isBusy ? 1 : 0.4)
+        .accessibilityLabel("تصوير القطعة")
     }
 }
 
-// يرسم الزوايا الأربع
+// يرسم زوايا الإطار الأربع
 struct CornerBrackets: Shape {
     func path(in rect: CGRect) -> Path {
-        let l: CGFloat = 36                     // طول الضلع
+        let l: CGFloat = 36
         var p = Path()
-        // move: ينقل القلم بدون رسم، addLine: يرسم خط
-        // فوق يسار
         p.move(to: CGPoint(x: rect.minX, y: rect.minY + l))
         p.addLine(to: CGPoint(x: rect.minX, y: rect.minY))
         p.addLine(to: CGPoint(x: rect.minX + l, y: rect.minY))
-        // فوق يمين
         p.move(to: CGPoint(x: rect.maxX - l, y: rect.minY))
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY))
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.minY + l))
-        // تحت يمين
         p.move(to: CGPoint(x: rect.maxX, y: rect.maxY - l))
         p.addLine(to: CGPoint(x: rect.maxX, y: rect.maxY))
         p.addLine(to: CGPoint(x: rect.maxX - l, y: rect.maxY))
-        // تحت يسار
         p.move(to: CGPoint(x: rect.minX + l, y: rect.maxY))
         p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY))
         p.addLine(to: CGPoint(x: rect.minX, y: rect.maxY - l))
@@ -82,14 +128,7 @@ struct CornerBrackets: Shape {
     }
 }
 
-// للعرض داخل Xcode فقط
 #Preview {
-    // constant([1]): يفتح الصفحة وكأن قبلها صفحة، فيطلع زر الرجوع
-    NavigationStack(path: .constant([1])) {
-        Color.clear // صفحة فاضية، بس عشان يطلع الزر
-            .navigationDestination(for: Int.self) { _ in
-                ScanView()
-            }
-    }
-    .environment(\.layoutDirection, .rightToLeft)
+    NavigationStack { ScanView() }
+        .environment(\.layoutDirection, .rightToLeft)
 }
