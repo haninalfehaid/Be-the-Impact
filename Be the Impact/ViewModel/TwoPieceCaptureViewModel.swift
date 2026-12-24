@@ -35,11 +35,23 @@ final class TwoPieceCaptureViewModel {
         return MatchResult(
             first: MatchPiece(title: CaptureStep.first.placeholder, color: firstPiece.color, details: firstPiece.summary),
             second: MatchPiece(title: CaptureStep.second.placeholder, color: secondPiece.color, details: secondPiece.summary),
-            // TODO: النسبة والاقتراحات مؤقتة لين يجهز حساب التناسق
-            percent: 0,
-            rating: String(localized: "Score not calculated yet", comment: "Temporary rating on the match result screen until scoring is implemented."),
+            match: Self.match(firstPiece, secondPiece),
+            // TODO: الاقتراحات فاضية لين يجهز منطقها
             suggestions: []
         )
+    }
+
+    /// تناسق لوني القطعتين بمعادلة Harmony.swift. ترجع nil لو لون وحدة منهم غير واضح
+    private static func match(_ first: ClothingPiece, _ second: ClothingPiece) -> Match? {
+        guard let a = labColor(of: first), let b = labColor(of: second) else { return nil }
+        return Match(score: harmonyScore(a, b))
+    }
+
+    private static func labColor(of piece: ClothingPiece) -> LabColor? {
+        guard piece.colorName != nil else { return nil }
+        let color = piece.color.resolve(in: EnvironmentValues())
+        func channel(_ value: Float) -> Int { Int((min(max(value, 0), 1) * 255).rounded()) }
+        return LabColor(hex: String(format: "#%02X%02X%02X", channel(color.red), channel(color.green), channel(color.blue)))
     }
 
     // MARK: - دورة حياة الشاشة
@@ -126,11 +138,10 @@ final class TwoPieceCaptureViewModel {
         announce(Self.retryText)
     }
 
-    /// نبدأ من جديد
+    /// نرجع لكاميرا القطعة الأولى ونبدأ من جديد
+    /// القطع القديمة تنمسح مع كل تصوير، عشان صفحة النتيجة ما تفضى وهي تتسكر
     func reset() {
         currentStep = .first
-        firstPiece = nil
-        secondPiece = nil
         retryMessage = nil
         goToResult = false
     }

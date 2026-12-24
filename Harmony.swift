@@ -67,9 +67,9 @@ enum Match {
 
     var title: String {
         switch self {
-        case .great: return "تناسق ممتاز"
-        case .ok:    return "تناسق مقبول"
-        case .weak:  return "تناسق ضعيف"
+        case .great: return String(localized: "Excellent match", comment: "Match rating for two pieces: best level.")
+        case .ok:    return String(localized: "Acceptable match", comment: "Match rating for two pieces: middle level.")
+        case .weak:  return String(localized: "Poor match", comment: "Match rating for two pieces: lowest level.")
         }
     }
 }

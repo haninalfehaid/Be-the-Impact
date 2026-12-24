@@ -6,11 +6,8 @@ struct MatchResult: Hashable {
     let first: MatchPiece
     let second: MatchPiece
 
-    // TODO: Matching Percentage Integration - pass the calculated score (0...100).
-    let percent: Int
-
-    // TODO: Matching Rating Integration - pass the text that describes the score.
-    let rating: String
+    /// How well the colors match (Harmony.swift). nil when a color could not be identified.
+    let match: Match?
 
     // TODO: Suggestion Integration - pass one suggestion per piece for low matches.
     let suggestions: [Suggestion]
@@ -39,15 +36,14 @@ struct Suggestion: Hashable {
 /// Entry point for the feature. Requires an enclosing NavigationStack.
 struct MatchResultPage: View {
     let result: MatchResult
-
-    // TODO: Matching Logic - confirm the threshold with the team.
-    private let matchLimit = 50
+    /// Goes back to the camera to photograph two new pieces.
+    var onNewPieces: () -> Void = {}
 
     var body: some View {
-        if result.percent >= matchLimit {
-            HighMatchView(result: result)
+        if result.match == .great {
+            HighMatchView(result: result, onNewPieces: onNewPieces)
         } else {
-            LowMatchView(result: result)
+            LowMatchView(result: result, onNewPieces: onNewPieces)
         }
     }
 }
@@ -56,14 +52,15 @@ struct MatchResultPage: View {
 
 struct HighMatchView: View {
     let result: MatchResult
+    var onNewPieces: () -> Void = {}
 
     var body: some View {
         List {
             PiecesSection(result: result)
             Section {
-                ScoreCard(result: result)
+                RatingCard(result: result)
             } footer: {
-                Text("The two pieces go well together.", comment: "Footer under the match score when the two pieces match well.")
+                Text("The two pieces go well together.", comment: "Footer under the match rating when the two pieces match well.")
                     .font(.subheadline)
                     .foregroundStyle(AppColors.secondaryText)
                     .frame(maxWidth: .infinity)
@@ -71,7 +68,7 @@ struct HighMatchView: View {
             }
             .listRowBackground(AppColors.groupedCard)
         }
-        .matchPageStyle()
+        .matchPageStyle(onNewPieces: onNewPieces)
     }
 }
 
@@ -79,22 +76,25 @@ struct HighMatchView: View {
 
 struct LowMatchView: View {
     let result: MatchResult
+    var onNewPieces: () -> Void = {}
 
     var body: some View {
         List {
             PiecesSection(result: result)
             Section {
-                ScoreCard(result: result)
+                RatingCard(result: result)
             }
             .listRowBackground(AppColors.groupedCard)
-            Section {
-                ForEach(result.suggestions, id: \.self) { suggestion in
-                    SuggestionRow(suggestion: suggestion)
+            if !result.suggestions.isEmpty {
+                Section {
+                    ForEach(result.suggestions, id: \.self) { suggestion in
+                        SuggestionRow(suggestion: suggestion)
+                    }
                 }
+                .listRowBackground(AppColors.groupedCard)
             }
-            .listRowBackground(AppColors.groupedCard)
         }
-        .matchPageStyle()
+        .matchPageStyle(onNewPieces: onNewPieces)
     }
 }
 
@@ -135,41 +135,27 @@ private struct PieceRow: View {
     }
 }
 
-private struct ScoreCard: View {
+private struct RatingCard: View {
     let result: MatchResult
 
-    @ScaledMetric(relativeTo: .largeTitle) private var percentSize: CGFloat = 64
-    @Environment(\.locale) private var locale
-
-    /// النسبة بالكلمات للـ VoiceOver، بلغة التطبيق
-    private var spelledOutPercent: String {
-        let formatter = NumberFormatter()
-        formatter.locale = locale
-        formatter.numberStyle = .spellOut
-        return formatter.string(from: NSNumber(value: result.percent)) ?? "\(result.percent)"
+    private var rating: String {
+        result.match?.title ?? String(localized: "Couldn’t identify the colors. Take the photos again.", comment: "Shown instead of the match rating when the color of a piece could not be identified.")
     }
 
     var body: some View {
         VStack(spacing: 8) {
-            Text("Match Score", comment: "Label above the match percentage.")
+            Text("Match Rating", comment: "Label above the match rating, such as 'Excellent match'.")
                 .font(.subheadline)
                 .foregroundStyle(AppColors.secondaryText)
-            // الرقم وعلامة النسبة حسب إعدادات الجوال (82% أو ٨٢٪)
-            Text(Double(result.percent) / 100, format: .percent)
-                .font(.system(size: percentSize, weight: .bold))
-                .lineLimit(1)
-                .minimumScaleFactor(0.5)
-            Text(result.rating)
-                .font(.headline)
-            ProgressView(value: Double(result.percent), total: 100)
-                .tint(AppColors.primary)
-                .padding(.top, 8)
+            Text(rating)
+                .font(result.match == nil ? .headline : .largeTitle.bold())
+                .multilineTextAlignment(.center)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Match Score", comment: "Label above the match percentage."))
-        .accessibilityValue(Text("\(spelledOutPercent) percent, \(result.rating)", comment: "VoiceOver value of the match score. The first variable is the number spelled out in words; the second is the rating text."))
+        .accessibilityLabel(Text("Match Rating", comment: "Label above the match rating, such as 'Excellent match'."))
+        .accessibilityValue(Text(rating))
     }
 }
 
@@ -191,10 +177,10 @@ private struct SuggestionRow: View {
 }
 
 private struct NewPiecesButton: View {
+    let action: () -> Void
+
     var body: some View {
-        Button {
-            // TODO: New Scan Integration - start scanning two new pieces.
-        } label: {
+        Button(action: action) {
             Text("Two New Pieces", comment: "Button at the bottom of the match result screen to start over with two new pieces.")
                 .font(.headline)
                 .foregroundStyle(AppColors.onPrimary)
@@ -214,6 +200,7 @@ private struct NewPiecesButton: View {
 /// Navigation bar and bottom button shared by both pages.
 /// Language and layout direction follow the device language.
 private struct MatchPageStyle: ViewModifier {
+    let onNewPieces: () -> Void
     @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
@@ -228,7 +215,7 @@ private struct MatchPageStyle: ViewModifier {
                 ToolbarItem(placement: .navigation) { backButton }
                 ToolbarItem(placement: .principal) { pageTitle }
             }
-            .safeAreaInset(edge: .bottom) { NewPiecesButton() }
+            .safeAreaInset(edge: .bottom) { NewPiecesButton(action: onNewPieces) }
     }
 
     // VoiceOver now speaks in the app language, so the button and header traits stay.
@@ -256,8 +243,8 @@ private struct MatchPageStyle: ViewModifier {
 // Colors come from AppColors (Theme.swift) and follow the device appearance.
 
 private extension View {
-    func matchPageStyle() -> some View {
-        modifier(MatchPageStyle())
+    func matchPageStyle(onNewPieces: @escaping () -> Void) -> some View {
+        modifier(MatchPageStyle(onNewPieces: onNewPieces))
     }
 
     func iPhonePageStyle() -> some View {
@@ -297,8 +284,7 @@ extension MatchResult {
             color: Color(red: 0.07, green: 0.07, blue: 0.07),
             details: String(localized: "Black, solid with no pattern", comment: "Sample data for previews: description of a clothing piece.")
         ),
-        percent: 82,
-        rating: String(localized: "Excellent match", comment: "Sample data for previews: rating for a high match score."),
+        match: .great,
         suggestions: []
     )
 
@@ -313,8 +299,7 @@ extension MatchResult {
             color: Color(red: 0.29, green: 0.54, blue: 0.29),
             details: String(localized: "Green, patterned", comment: "Sample data for previews: description of a clothing piece.")
         ),
-        percent: 10,
-        rating: String(localized: "Poor match", comment: "Sample data for previews: rating for a low match score."),
+        match: .weak,
         suggestions: [
             Suggestion(
                 title: String(localized: "First Piece (Orange)", comment: "Sample data for previews: suggestion title for the first piece."),

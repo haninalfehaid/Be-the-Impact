@@ -21,7 +21,7 @@ struct HomeView: View {
 
             OptionCard(
                 title: LocalizedStringResource("Match Two Pieces", comment: "Home card title. Opens the camera to check how well two clothing pieces match."),
-                subtitle: LocalizedStringResource("Match score and a suggestion for each piece", comment: "Home card subtitle under 'Match Two Pieces'."),
+                subtitle: LocalizedStringResource("Match rating and a suggestion for each piece", comment: "Home card subtitle under 'Match Two Pieces'."),
                 icon: "square.on.square",
                 isSolid: false
             ) {

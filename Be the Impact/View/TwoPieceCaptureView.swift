@@ -77,7 +77,7 @@ struct TwoPieceCaptureView: View {
         .onDisappear { viewModel.onDisappear() }
         .navigationDestination(isPresented: $viewModel.goToResult) {
             if let result = viewModel.matchResult {
-                MatchResultPage(result: result)
+                MatchResultPage(result: result, onNewPieces: viewModel.reset)
             }
         }
     }

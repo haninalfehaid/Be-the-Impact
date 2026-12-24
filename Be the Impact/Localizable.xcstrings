@@ -1,23 +1,6 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
-    "%@ percent, %@" : {
-      "comment" : "VoiceOver value of the match score. The first variable is the number spelled out in words; the second is the rating text.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "%1$@ بالمئة، %2$@"
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "%1$@ percent, %2$@"
-          }
-        }
-      }
-    },
     "%@, %@" : {
       "comment" : "VoiceOver label for a row. The first variable is the row title; the second is its description.",
       "localizations" : {
@@ -440,7 +423,7 @@
       }
     },
     "Excellent match" : {
-      "comment" : "Sample data for previews: rating for a high match score.",
+      "comment" : "Match rating for two pieces: best level.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -747,24 +730,24 @@
         }
       }
     },
-    "Match Score" : {
-      "comment" : "Label above the match percentage.",
+    "Match Rating" : {
+      "comment" : "Label above the match rating, such as 'Excellent match'.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "نسبة التناسق"
+            "state" : "translated",
+            "value" : "مستوى التناسق"
           }
         }
       }
     },
-    "Match score and a suggestion for each piece" : {
+    "Match rating and a suggestion for each piece" : {
       "comment" : "Home card subtitle under 'Match Two Pieces'.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "نسبة التناسق واقتراح لكل قطعة"
+            "state" : "translated",
+            "value" : "مستوى التناسق واقتراح لكل قطعة"
           }
         }
       }
@@ -1085,7 +1068,7 @@
       }
     },
     "Poor match" : {
-      "comment" : "Sample data for previews: rating for a low match score.",
+      "comment" : "Match rating for two pieces: lowest level.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1191,17 +1174,6 @@
           "stringUnit" : {
             "state" : "new",
             "value" : "Scan result: piece type %1$@, color %2$@, pattern %3$@, matching color %4$@"
-          }
-        }
-      }
-    },
-    "Score not calculated yet" : {
-      "comment" : "Temporary rating on the match result screen until scoring is implemented.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "النسبة لم تُحسب بعد"
           }
         }
       }
@@ -1389,7 +1361,7 @@
       }
     },
     "The two pieces go well together." : {
-      "comment" : "Footer under the match score when the two pieces match well.",
+      "comment" : "Footer under the match rating when the two pieces match well.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
@@ -1461,6 +1433,28 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "أصفر"
+          }
+        }
+      }
+    },
+    "Acceptable match" : {
+      "comment" : "Match rating for two pieces: middle level.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تناسق مقبول"
+          }
+        }
+      }
+    },
+    "Couldn’t identify the colors. Take the photos again." : {
+      "comment" : "Shown instead of the match rating when the color of a piece could not be identified.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما قدرنا نحدد الألوان، صوّر مرة ثانية"
           }
         }
       }

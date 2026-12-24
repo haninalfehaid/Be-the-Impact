@@ -1,3 +1,6 @@
+// ⚠️ نسخة احتياطية (Copy) – غير مستخدمة في التطبيق
+// الألوان المعتمدة من GarmentColorAnalyzer في Services/ColorDetection
+
 import UIKit
 
 /// يطلع اللون الغالب من وسط الصورة ويرجعه بصيغة HEX مثل "#3A5BC7"
