@@ -9,7 +9,8 @@ struct ClothingPiece: Identifiable {
     var image: UIImage?     // الصورة اللي التقطتها الكاميرا
     var colorName: String   // مثال: "أزرق"
     var color: Color        // اللون اللي يطلع في المربع الصغير
-    var pattern: String     // مثال: "مخططة بخطوط عمودية"
+    /// النقشة بالعربي من مودل ClothingPatterns، مثال: "مخططة" أو "غير واضحة"
+    var pattern: String
     /// نوع القطعة اللي طلّعه مودل ClothesClassifier (nil لو ما انحلّلت، مثل المحاكي)
     var classification: ClothingClassification?
 
@@ -17,8 +18,14 @@ struct ClothingPiece: Identifiable {
     var typeName: String? { classification?.arabicName }
 
     /// النص المختصر اللي يطلع تحت اسم القطعة (ويقرأه VoiceOver)
+    /// مثال: "قميص، اللون: أزرق، النقشة: مخططة"
+    /// ما فيه "القطعة الأولى" لأن عنوان البطاقة وصفحة التناسق فيه من قبل
     var summary: String {
-        [typeName, colorName, pattern].compactMap { $0 }.joined(separator: "، ")
+        var parts: [String] = []
+        if let typeName { parts.append(typeName) }
+        parts.append("اللون: \(colorName)")
+        parts.append("النقشة: \(pattern)")
+        return parts.joined(separator: "، ")
     }
 }
 
@@ -43,7 +50,7 @@ enum CaptureStep: Int {
     }
 }
 
-// MARK: - بيانات مؤقتة للتجربة (نحذفها لما نربط الـ AI)
+// MARK: - بيانات تجريبية للمحاكي والـ Preview بس (ما تطلع على الجوال)
 extension ClothingPiece {
     static let sampleFirst = ClothingPiece(
         colorName: "أزرق", color: Color(hex: 0x3A5BD0), pattern: "مخططة بخطوط عمودية"

@@ -20,9 +20,12 @@ final class TwoPieceCaptureViewModel {
 
     let camera = CameraService()
     private let classifier = ClothingClassifierService()
+    /// نفس مصنف النقشات اللي تستخدمه شاشة القطعة الوحدة
+    private let patternClassifier = PatternClassifier()
     let totalSteps = 2
 
     private static let retryText = "ما قدرت أتعرف على القطعة، صورها مرة ثانية"
+    private static let unclearColor = "غير واضح"
 
     /// زر التصوير يتعطل لو المستخدم رفض إذن الكاميرا
     var canCapture: Bool { !isCapturing && !camera.permissionDenied }
@@ -53,65 +56,74 @@ final class TwoPieceCaptureViewModel {
     /// يتنادى لما المستخدم يضغط زر التصوير
     func capturePhoto() async {
         guard canCapture else { return }
+        // الزر يتعطل طول التحليل، ويرجع يشتغل بعده حتى لو فشل
         isCapturing = true
         defer { isCapturing = false }
 
-        // على الجوال: صورة حقيقية. على المحاكي: nil لأنه ما فيه كاميرا
-        let image = await camera.capturePhoto()
+        // إعادة التصوير: نمسح القطعة الحالية بس (نوعها ونقشتها)، والثانية ما تمس الأولى
+        clearCurrentPiece()
 
-        // المودل يعرف نوع القطعة من نفس الصورة
-        var classification: ClothingClassification?
-        if let image {
-            classification = await classifier.classify(image)
+        // المحاكي ما فيه كاميرا، فنستخدم البيانات التجريبية عشان نقدر نجرب التنقل
+        guard camera.isAvailable else {
+            store(currentStep == .first ? .sampleFirst : .sampleSecond)
+            return
         }
 
-        // على الجوال: لو النتيجة Other أو الثقة أقل من 0.6 (أو فشل التصوير) نطلب إعادة التصوير
-        // على المحاكي ما فيه كاميرا، فنكمل بدون نوع عشان نقدر نجرب التنقل
-        if camera.isAvailable, classification?.isReliable != true {
-            retryMessage = Self.retryText
-            announce(Self.retryText)
+        // على الجوال: لو فشلت الصورة نطلب إعادة التصوير، بدون أي بيانات تجريبية
+        guard let image = await camera.capturePhoto() else {
+            showRetry()
+            return
+        }
+
+        // النوع والنقشة واللون يشتغلون مع بعض على نفس الصورة
+        async let typeTask = classifier.classify(image)
+        async let patternTask = patternClassifier.classify(image)
+        async let colorTask = GarmentColorAnalyzer.analyze(image)
+        let (classification, pattern, garmentColor) = await (typeTask, patternTask, colorTask)
+
+        // إعادة التصوير بس لو ما انعرف النوع (Other أو ثقة أقل من 0.6 أو فشل المودل)
+        // النقشة لو ما انعرفت تطلع "غير واضحة" ونكمل
+        guard let classification, classification.isReliable else {
+            showRetry()
             return
         }
         retryMessage = nil
 
-        // لون القطعة من نفس الصورة
-        var garmentColor: GarmentColorResult?
-        if let image {
-            garmentColor = await GarmentColorAnalyzer.analyze(image)
-        }
+        store(ClothingPiece(
+            image: image,
+            colorName: garmentColor?.name ?? Self.unclearColor,
+            color: garmentColor.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) } ?? AppColors.gray2,
+            pattern: pattern,
+            classification: classification
+        ))
+    }
 
+    /// يحفظ القطعة في خانتها وينتقل للخطوة الجاية
+    private func store(_ piece: ClothingPiece) {
         switch currentStep {
         case .first:
-            // TODO: لاحقاً الـ AI يطلع النقشة من الصورة بدل البيانات التجريبية
-            var piece = ClothingPiece.sampleFirst
-            piece.image = image
-            piece.classification = classification
-            applyColor(garmentColor, to: &piece)
             firstPiece = piece
             currentStep = .second
             announce("تم تصوير القطعة الأولى: \(piece.summary). صوّر القطعة الثانية")
 
         case .second:
-            var piece = ClothingPiece.sampleSecond
-            piece.image = image
-            piece.classification = classification
-            applyColor(garmentColor, to: &piece)
             secondPiece = piece
             announce("تم تصوير القطعة الثانية: \(piece.summary)")
             goToResult = true
         }
     }
 
-    /// يحط اللون الحقيقي بدل التجريبي. بدون صورة (المحاكي) نخلي البيانات التجريبية
-    private func applyColor(_ result: GarmentColorResult?, to piece: inout ClothingPiece) {
-        guard piece.image != nil else { return }
-        if let result {
-            piece.colorName = result.name
-            piece.color = Color(.sRGB, red: result.red, green: result.green, blue: result.blue)
-        } else {
-            piece.colorName = "لون غير معروف"
-            piece.color = AppColors.gray2
+    /// يمسح القطعة اللي بنصورها الحين بس
+    private func clearCurrentPiece() {
+        switch currentStep {
+        case .first:  firstPiece = nil
+        case .second: secondPiece = nil
         }
+    }
+
+    private func showRetry() {
+        retryMessage = Self.retryText
+        announce(Self.retryText)
     }
 
     /// نبدأ من جديد

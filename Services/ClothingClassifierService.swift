@@ -79,7 +79,8 @@ final class ClothingClassifierService {
 
 // MARK: - تحويل اتجاه الصورة من UIKit إلى Vision
 // صور الكاميرا تجي غالباً مقلوبة جانبياً، فلازم نعطي Vision الاتجاه الصحيح
-private extension CGImagePropertyOrientation {
+// مو private عشان PatternClassifier يستخدمه بعد
+extension CGImagePropertyOrientation {
     nonisolated init(_ orientation: UIImage.Orientation) {
         switch orientation {
         case .up:            self = .up

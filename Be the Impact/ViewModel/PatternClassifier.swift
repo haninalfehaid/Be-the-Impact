@@ -1,4 +1,5 @@
 import Foundation
+import UIKit
 import CoreML
 @preconcurrency import Vision
 
@@ -28,18 +29,29 @@ final class PatternClassifier {
         model = try? VNCoreMLModel(for: ClothingPatterns(configuration: config).model)
     }
 
-    /// يرجع اسم النقشة بالعربي، أو "غير واضحة"
+    /// يرجع اسم النقشة بالعربي، أو "غير واضحة" (للصورة اللي جاية Data من CameraManager)
     func classify(_ data: Data) async -> String {
         guard let model else { return Self.unclear }
-        return await Self.runModel(model, on: data)
+        // Data تحتفظ باتجاه الصورة، فـ Vision يقرأه منها
+        return await Self.runModel(model) { VNImageRequestHandler(data: data, options: [:]) }
+    }
+
+    /// نفس التحليل للصورة اللي جاية UIImage من CameraService
+    func classify(_ image: UIImage) async -> String {
+        guard let model, let cgImage = image.cgImage else { return Self.unclear }
+        // صور الكاميرا تجي مقلوبة جانبياً، فنعطي Vision الاتجاه الصحيح
+        let orientation = CGImagePropertyOrientation(image.imageOrientation)
+        return await Self.runModel(model) { VNImageRequestHandler(cgImage: cgImage, orientation: orientation) }
     }
 
     /// التحليل ثقيل، فـ @concurrent يشغله بعيد عن الواجهة
     @concurrent
-    nonisolated private static func runModel(_ model: VNCoreMLModel, on data: Data) async -> String {
+    nonisolated private static func runModel(
+        _ model: VNCoreMLModel,
+        makeHandler: @Sendable () -> VNImageRequestHandler
+    ) async -> String {
         let request = VNCoreMLRequest(model: model)
-        // Data تحتفظ باتجاه الصورة، فـ Vision يقرأه منها
-        let handler = VNImageRequestHandler(data: data, options: [:])
+        let handler = makeHandler()
         guard (try? handler.perform([request])) != nil,
               let best = (request.results as? [VNClassificationObservation])?.first,
               best.confidence >= minimumConfidence,
