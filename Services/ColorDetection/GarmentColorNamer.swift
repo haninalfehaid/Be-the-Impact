@@ -1,10 +1,10 @@
 import Foundation
 
 nonisolated struct GarmentPaletteColor: Sendable {
-    let name: String
+    let name: GarmentColorName
     let lab: GarmentLab
 
-    init(_ name: String, _ hex: UInt32) {
+    init(_ name: GarmentColorName, _ hex: UInt32) {
         self.name = name
         lab = GarmentColorScience.lab(r: Double((hex >> 16) & 0xFF) / 255,
                                       g: Double((hex >> 8) & 0xFF) / 255,
@@ -12,69 +12,70 @@ nonisolated struct GarmentPaletteColor: Sendable {
     }
 }
 
-/// Turns a measured color into an Arabic name: the closest palette color, after the neutral rules.
+/// Turns a measured color into a color name: the closest palette color, after the neutral rules.
+/// Works with fixed `GarmentColorName` values; translation happens only for display.
 nonisolated enum GarmentColorNamer {
 
     struct Match: Sendable {
-        let name: String
+        let name: GarmentColorName
         let distance: Double
     }
 
-    /// Add or adjust colors here.
+    /// Add or adjust colors here. Arabic names in the comments are the display names.
     static let palette: [GarmentPaletteColor] = [
         // Neutrals
-        .init("أبيض", 0xFFFFFF),
-        .init("أوف وايت", 0xF3EFE4),
-        .init("رمادي فاتح", 0xC8C8C8),
-        .init("رمادي", 0x8C8C8C),
-        .init("رمادي غامق", 0x555555),
-        .init("فحمي", 0x2F2F2F),
-        .init("أسود", 0x121212),
+        .init(.white, 0xFFFFFF),        // أبيض
+        .init(.offWhite, 0xF3EFE4),     // أوف وايت
+        .init(.lightGray, 0xC8C8C8),    // رمادي فاتح
+        .init(.gray, 0x8C8C8C),         // رمادي
+        .init(.darkGray, 0x555555),     // رمادي غامق
+        .init(.charcoal, 0x2F2F2F),     // فحمي
+        .init(.black, 0x121212),        // أسود
         // Reds and pinks
-        .init("أحمر", 0xC62828),
-        .init("أحمر فاتح", 0xE57373),
-        .init("أحمر غامق", 0x8B1A1A),
-        .init("عنابي", 0x6D1A2C),
-        .init("وردي فاتح", 0xF8BBD0),
-        .init("وردي", 0xEC6A9A),
-        .init("فوشي", 0xC2185B),
+        .init(.red, 0xC62828),          // أحمر
+        .init(.lightRed, 0xE57373),     // أحمر فاتح
+        .init(.darkRed, 0x8B1A1A),      // أحمر غامق
+        .init(.burgundy, 0x6D1A2C),     // عنابي
+        .init(.lightPink, 0xF8BBD0),    // وردي فاتح
+        .init(.pink, 0xEC6A9A),         // وردي
+        .init(.fuchsia, 0xC2185B),      // فوشي
         // Oranges and yellows
-        .init("مرجاني", 0xF07F6B),
-        .init("خوخي", 0xF6C1A0),
-        .init("برتقالي", 0xF57C00),
-        .init("برتقالي فاتح", 0xFFB74D),
-        .init("أصفر", 0xF9D423),
-        .init("أصفر فاتح", 0xFFF59D),
-        .init("خردلي", 0xC9A227),
+        .init(.coral, 0xF07F6B),        // مرجاني
+        .init(.peach, 0xF6C1A0),        // خوخي
+        .init(.orange, 0xF57C00),       // برتقالي
+        .init(.lightOrange, 0xFFB74D),  // برتقالي فاتح
+        .init(.yellow, 0xF9D423),       // أصفر
+        .init(.lightYellow, 0xFFF59D),  // أصفر فاتح
+        .init(.mustard, 0xC9A227),      // خردلي
         // Beiges and browns
-        .init("كريمي", 0xEFE3C8),
-        .init("بيج", 0xD8C3A5),
-        .init("جملي", 0xB5895A),
-        .init("بني فاتح", 0xA47551),
-        .init("بني", 0x6F4A2F),
-        .init("بني غامق", 0x3E2A1E),
+        .init(.cream, 0xEFE3C8),        // كريمي
+        .init(.beige, 0xD8C3A5),        // بيج
+        .init(.camel, 0xB5895A),        // جملي
+        .init(.lightBrown, 0xA47551),   // بني فاتح
+        .init(.brown, 0x6F4A2F),        // بني
+        .init(.darkBrown, 0x3E2A1E),    // بني غامق
         // Greens
-        .init("أخضر فاتح", 0x9CCC65),
-        .init("نعناعي", 0xA8DDC5),
-        .init("أخضر", 0x2E8B57),
-        .init("أخضر غامق", 0x1B5E20),
-        .init("زيتي", 0x6B6B2A),
-        .init("تركوازي", 0x30B5B0),
+        .init(.lightGreen, 0x9CCC65),   // أخضر فاتح
+        .init(.mint, 0xA8DDC5),         // نعناعي
+        .init(.green, 0x2E8B57),        // أخضر
+        .init(.darkGreen, 0x1B5E20),    // أخضر غامق
+        .init(.olive, 0x6B6B2A),        // زيتي
+        .init(.turquoise, 0x30B5B0),    // تركوازي
         // Blues
-        .init("أزرق سماوي", 0x87CEEB),
-        .init("أزرق فاتح", 0x6FA8DC),
-        .init("أزرق جينز", 0x4F6D8F),
-        .init("أزرق متوسط", 0x315C91),
-        .init("أزرق ملكي", 0x2A52BE),
-        .init("أزرق غامق", 0x22407A),
-        .init("كحلي", 0x1B2A4A),
+        .init(.skyBlue, 0x87CEEB),      // أزرق سماوي
+        .init(.lightBlue, 0x6FA8DC),    // أزرق فاتح
+        .init(.denimBlue, 0x4F6D8F),    // أزرق جينز
+        .init(.mediumBlue, 0x315C91),   // أزرق متوسط
+        .init(.royalBlue, 0x2A52BE),    // أزرق ملكي
+        .init(.darkBlue, 0x22407A),     // أزرق غامق
+        .init(.navy, 0x1B2A4A),         // كحلي
         // Purples
-        .init("ليلكي", 0xB39DDB),
-        .init("موف", 0xA0789C),
-        .init("بنفسجي", 0x6A3D9A),
+        .init(.lilac, 0xB39DDB),        // ليلكي
+        .init(.mauve, 0xA0789C),        // موف
+        .init(.purple, 0x6A3D9A),       // بنفسجي
     ]
 
-    private static let grays: Set<String> = ["رمادي فاتح", "رمادي", "رمادي غامق", "فحمي"]
+    private static let grays: Set<GarmentColorName> = [.lightGray, .gray, .darkGray, .charcoal]
 
     static func name(_ lab: GarmentLab) -> (first: Match, second: Match) {
         let isColored = lab.chroma >= GarmentColorSettings.grayMaxChroma
@@ -91,12 +92,12 @@ nonisolated enum GarmentColorNamer {
     }
 
     /// Black, white and beige are decided by lightness, chroma and hue, not by distance.
-    private static func neutralName(_ lab: GarmentLab) -> String? {
+    private static func neutralName(_ lab: GarmentLab) -> GarmentColorName? {
         let limits = GarmentColorSettings.self
-        if lab.l < limits.blackMaxL && lab.chroma < limits.blackMaxChroma { return "أسود" }
-        if lab.l > limits.whiteMinL && lab.chroma < limits.whiteMaxChroma { return "أبيض" }
+        if lab.l < limits.blackMaxL && lab.chroma < limits.blackMaxChroma { return .black }
+        if lab.l > limits.whiteMinL && lab.chroma < limits.whiteMaxChroma { return .white }
         if lab.l > limits.beigeMinL && limits.beigeChroma.contains(lab.chroma)
-            && limits.beigeHue.contains(lab.hue) { return "بيج" }
+            && limits.beigeHue.contains(lab.hue) { return .beige }
         return nil
     }
 }

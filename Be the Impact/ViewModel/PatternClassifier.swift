@@ -5,16 +5,6 @@ import CoreML
 
 /// يعرف نقشة القطعة من الصورة باستخدام مودل ClothingPatterns
 final class PatternClassifier {
-    /// اسم التصنيف في المودل، ومعناه بالعربي
-    nonisolated static let names = [
-        "checked": "كاروهات", "denim": "جينز", "dotted": "منقطة",
-        "floral": "مشجرة", "graphic": "فيها رسمة", "solid": "سادة",
-        "striped": "مخططة"
-    ]
-
-    /// يطلع لو النقشة other أو الثقة ضعيفة أو فشل التحليل
-    nonisolated static let unclear = "غير واضحة"
-
     /// أقل ثقة نقبلها للنقشة
     nonisolated static let minimumConfidence: Float = 0.6
 
@@ -29,16 +19,16 @@ final class PatternClassifier {
         model = try? VNCoreMLModel(for: ClothingPatterns(configuration: config).model)
     }
 
-    /// يرجع اسم النقشة بالعربي، أو "غير واضحة" (للصورة اللي جاية Data من CameraManager)
-    func classify(_ data: Data) async -> String {
-        guard let model else { return Self.unclear }
+    /// يرجع النقشة كقيمة ثابتة، أو .unclear (للصورة اللي جاية Data من CameraManager)
+    func classify(_ data: Data) async -> ClothingPattern {
+        guard let model else { return .unclear }
         // Data تحتفظ باتجاه الصورة، فـ Vision يقرأه منها
         return await Self.runModel(model) { VNImageRequestHandler(data: data, options: [:]) }
     }
 
     /// نفس التحليل للصورة اللي جاية UIImage من CameraService
-    func classify(_ image: UIImage) async -> String {
-        guard let model, let cgImage = image.cgImage else { return Self.unclear }
+    func classify(_ image: UIImage) async -> ClothingPattern {
+        guard let model, let cgImage = image.cgImage else { return .unclear }
         // صور الكاميرا تجي مقلوبة جانبياً، فنعطي Vision الاتجاه الصحيح
         let orientation = CGImagePropertyOrientation(image.imageOrientation)
         return await Self.runModel(model) { VNImageRequestHandler(cgImage: cgImage, orientation: orientation) }
@@ -49,14 +39,14 @@ final class PatternClassifier {
     nonisolated private static func runModel(
         _ model: VNCoreMLModel,
         makeHandler: @Sendable () -> VNImageRequestHandler
-    ) async -> String {
+    ) async -> ClothingPattern {
         let request = VNCoreMLRequest(model: model)
         let handler = makeHandler()
         guard (try? handler.perform([request])) != nil,
               let best = (request.results as? [VNClassificationObservation])?.first,
-              best.confidence >= minimumConfidence,
-              let name = names[best.identifier]   // other ما لها اسم، فتطلع غير واضحة
-        else { return unclear }
-        return name
+              best.confidence >= minimumConfidence
+        else { return .unclear }
+        // other أو أي اسم مو معروف يصير .unclear (بدون ما يوقف التطبيق)
+        return ClothingPattern(modelLabel: best.identifier)
     }
 }

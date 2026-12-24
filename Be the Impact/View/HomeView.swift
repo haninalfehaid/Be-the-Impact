@@ -1,10 +1,5 @@
 import SwiftUI
 
-extension Color {
-    static let surface = Color(red: 242/255, green: 242/255, blue: 247/255)
-    static let mutedText = Color(red: 108/255, green: 108/255, blue: 112/255)
-}
-
 struct HomeView: View {
     /// لما تصير true تنفتح شاشة فحص قطعة
     @State private var showScan = false
@@ -14,30 +9,30 @@ struct HomeView: View {
     var body: some View {
         VStack(spacing: 16) {
             OptionCard(
-                title: "فحص قطعة",
-                subtitle: "اللون والنقشة وما يناسبها",
+                title: LocalizedStringResource("Scan a Piece", comment: "Home card title. Opens the camera to scan one clothing piece."),
+                subtitle: LocalizedStringResource("Color, pattern, and what goes with it", comment: "Home card subtitle under 'Scan a Piece'."),
                 icon: "camera",
                 isSolid: true
             ) {
                 showScan = true
             }
-            .accessibilityLabel("فحص قطعة")
-            .accessibilityHint("يفتح الكاميرا لتصوير القطعة")
+            .accessibilityLabel(Text("Scan a Piece", comment: "Home card title. Opens the camera to scan one clothing piece."))
+            .accessibilityHint(Text("Opens the camera to photograph the piece", comment: "VoiceOver hint for the 'Scan a Piece' card."))
 
             OptionCard(
-                title: "تناسق قطعتين",
-                subtitle: "نسبة التناسق واقتراح لكل قطعة",
+                title: LocalizedStringResource("Match Two Pieces", comment: "Home card title. Opens the camera to check how well two clothing pieces match."),
+                subtitle: LocalizedStringResource("Match score and a suggestion for each piece", comment: "Home card subtitle under 'Match Two Pieces'."),
                 icon: "square.on.square",
                 isSolid: false
             ) {
                 showTwoPieceCapture = true
             }
-            .accessibilityLabel("تناسق قطعتين")
-            .accessibilityHint("يفتح الكاميرا لتصوير القطعتين")
+            .accessibilityLabel(Text("Match Two Pieces", comment: "Home card title. Opens the camera to check how well two clothing pieces match."))
+            .accessibilityHint(Text("Opens the camera to photograph both pieces", comment: "VoiceOver hint for the 'Match Two Pieces' card."))
 
-            Text("التحليل تقديري ويتأثر بالإضاءة.")
+            Text("The analysis is an estimate and is affected by lighting.", comment: "Disclaimer at the bottom of the home screen.")
                 .font(.system(size: 13))
-                .foregroundStyle(Color.mutedText)
+                .foregroundStyle(AppColors.secondaryText)
                 .padding(.top, 8)
 
             Spacer()
@@ -45,7 +40,7 @@ struct HomeView: View {
         .padding(.horizontal, 24)
         .padding(.top, 24)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .background(Color.white.ignoresSafeArea())
+        .background(AppColors.background.ignoresSafeArea())
         .navigationDestination(isPresented: $showScan) {
             ScanView(onHome: { showScan = false })
                 // نظهر الشريط هنا عشان يطلع زر الرجوع
@@ -58,47 +53,51 @@ struct HomeView: View {
 }
 
 struct OptionCard: View {
-    let title: String
-    let subtitle: String
+    let title: LocalizedStringResource
+    let subtitle: LocalizedStringResource
     let icon: String
     let isSolid: Bool
     let action: () -> Void
 
     var body: some View {
-        let foreground = isSolid ? Color.white : Color.black
+        // البطاقة الأساسية تنقلب في الداكن (بيضاء ونصها أسود) عشان ما تختفي في الخلفية
+        let foreground = isSolid ? AppColors.onPrimary : AppColors.primary
 
         Button(action: action) {
+            // leading/trailing: بالعربي الأيقونة والنص يمين والسهم يسار، وبالإنجليزي العكس
             VStack(spacing: 0) {
                 HStack {
-                    Spacer()
                     Image(systemName: icon)
                         .font(.system(size: 24, weight: .regular))
                         .foregroundStyle(foreground)
+                    Spacer()
                 }
 
                 Spacer()
 
                 HStack(alignment: .bottom) {
-                    Image(systemName: "chevron.left")
-                        .font(.system(size: 18, weight: .semibold))
-                        .foregroundStyle(foreground)
-
-                    Spacer()
-
-                    VStack(alignment: .trailing, spacing: 6) {
+                    VStack(alignment: .leading, spacing: 6) {
                         Text(title)
                             .font(.system(size: 22, weight: .bold))
                             .foregroundStyle(foreground)
 
                         Text(subtitle)
                             .font(.system(size: 16))
-                            .foregroundStyle(isSolid ? Color.white.opacity(0.7) : Color.mutedText)
+                            .foregroundStyle(isSolid ? AppColors.onPrimarySecondary : AppColors.secondaryText)
                     }
+                    .multilineTextAlignment(.leading)
+
+                    Spacer()
+
+                    // forward ينقلب تلقائياً: يسار بالعربي ويمين بالإنجليزي
+                    Image(systemName: "chevron.forward")
+                        .font(.system(size: 18, weight: .semibold))
+                        .foregroundStyle(foreground)
                 }
             }
             .padding(20)
             .frame(maxWidth: .infinity, minHeight: 220)
-            .background(isSolid ? Color.black : Color.surface)
+            .background(isSolid ? AppColors.primary : AppColors.gray1)
             .clipShape(RoundedRectangle(cornerRadius: 16))
             .contentShape(RoundedRectangle(cornerRadius: 16))
         }
@@ -106,8 +105,30 @@ struct OptionCard: View {
     }
 }
 
-#Preview {
+#Preview("Light") {
     NavigationStack {
         HomeView()
     }
+    .preferredColorScheme(.light)
+}
+
+#Preview("Dark") {
+    NavigationStack {
+        HomeView()
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Arabic") {
+    NavigationStack {
+        HomeView()
+    }
+    .previewLanguage("ar")
+}
+
+#Preview("English") {
+    NavigationStack {
+        HomeView()
+    }
+    .previewLanguage("en")
 }

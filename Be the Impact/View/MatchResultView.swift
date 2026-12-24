@@ -63,12 +63,13 @@ struct HighMatchView: View {
             Section {
                 ScoreCard(result: result)
             } footer: {
-                Text(arabic: "القطعتان تناسبان بعضهما.")
+                Text("The two pieces go well together.", comment: "Footer under the match score when the two pieces match well.")
                     .font(.subheadline)
-                    .foregroundStyle(Color.secondaryText)
+                    .foregroundStyle(AppColors.secondaryText)
                     .frame(maxWidth: .infinity)
                     .padding(.top, 12)
             }
+            .listRowBackground(AppColors.groupedCard)
         }
         .matchPageStyle()
     }
@@ -85,11 +86,13 @@ struct LowMatchView: View {
             Section {
                 ScoreCard(result: result)
             }
+            .listRowBackground(AppColors.groupedCard)
             Section {
                 ForEach(result.suggestions, id: \.self) { suggestion in
                     SuggestionRow(suggestion: suggestion)
                 }
             }
+            .listRowBackground(AppColors.groupedCard)
         }
         .matchPageStyle()
     }
@@ -105,6 +108,7 @@ private struct PiecesSection: View {
             PieceRow(piece: result.first)
             PieceRow(piece: result.second)
         }
+        .listRowBackground(AppColors.groupedCard)
     }
 }
 
@@ -115,19 +119,19 @@ private struct PieceRow: View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 12)
                 .fill(piece.color)
-                .stroke(Color.swatchBorder)
+                .stroke(AppColors.swatchBorder)
                 .frame(width: 48, height: 48)
             VStack(alignment: .leading, spacing: 4) {
                 Text(piece.title)
                     .font(.headline)
                 Text(piece.details)
                     .font(.subheadline)
-                    .foregroundStyle(Color.secondaryText)
+                    .foregroundStyle(AppColors.secondaryText)
             }
         }
         .padding(.vertical, 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(arabic: "\(piece.title)، \(piece.details)"))
+        .accessibilityLabel(Text("\(piece.title), \(piece.details)", comment: "VoiceOver label for a row. The first variable is the row title; the second is its description."))
     }
 }
 
@@ -135,27 +139,37 @@ private struct ScoreCard: View {
     let result: MatchResult
 
     @ScaledMetric(relativeTo: .largeTitle) private var percentSize: CGFloat = 64
+    @Environment(\.locale) private var locale
+
+    /// النسبة بالكلمات للـ VoiceOver، بلغة التطبيق
+    private var spelledOutPercent: String {
+        let formatter = NumberFormatter()
+        formatter.locale = locale
+        formatter.numberStyle = .spellOut
+        return formatter.string(from: NSNumber(value: result.percent)) ?? "\(result.percent)"
+    }
 
     var body: some View {
         VStack(spacing: 8) {
-            Text("نسبة التناسق")
+            Text("Match Score", comment: "Label above the match percentage.")
                 .font(.subheadline)
-                .foregroundStyle(Color.secondaryText)
-            Text(verbatim: "\(result.percent)٪")
+                .foregroundStyle(AppColors.secondaryText)
+            // الرقم وعلامة النسبة حسب إعدادات الجوال (82% أو ٨٢٪)
+            Text(Double(result.percent) / 100, format: .percent)
                 .font(.system(size: percentSize, weight: .bold))
                 .lineLimit(1)
                 .minimumScaleFactor(0.5)
             Text(result.rating)
                 .font(.headline)
             ProgressView(value: Double(result.percent), total: 100)
-                .tint(.primary)
+                .tint(AppColors.primary)
                 .padding(.top, 8)
         }
         .frame(maxWidth: .infinity)
         .padding(.vertical, 12)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(arabic: "نسبة التناسق"))
-        .accessibilityValue(Text(arabic: "\(result.percent.arabicWords) بالمئة، \(result.rating)"))
+        .accessibilityLabel(Text("Match Score", comment: "Label above the match percentage."))
+        .accessibilityValue(Text("\(spelledOutPercent) percent, \(result.rating)", comment: "VoiceOver value of the match score. The first variable is the number spelled out in words; the second is the rating text."))
     }
 }
 
@@ -168,11 +182,11 @@ private struct SuggestionRow: View {
                 .font(.headline)
             Text(suggestion.text)
                 .font(.subheadline)
-                .foregroundStyle(Color.secondaryText)
+                .foregroundStyle(AppColors.secondaryText)
         }
         .padding(.vertical, 8)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(arabic: "\(suggestion.title)، \(suggestion.text)"))
+        .accessibilityLabel(Text("\(suggestion.title), \(suggestion.text)", comment: "VoiceOver label for a row. The first variable is the row title; the second is its description."))
     }
 }
 
@@ -181,15 +195,15 @@ private struct NewPiecesButton: View {
         Button {
             // TODO: New Scan Integration - start scanning two new pieces.
         } label: {
-            Text("قطعتان جديدتان")
+            Text("Two New Pieces", comment: "Button at the bottom of the match result screen to start over with two new pieces.")
                 .font(.headline)
-                .foregroundStyle(Color.buttonText)
+                .foregroundStyle(AppColors.onPrimary)
                 .frame(maxWidth: .infinity)
         }
         .glassButton()
         .buttonBorderShape(.capsule)
         .controlSize(.large)
-        .tint(.primary)
+        .tint(AppColors.primary)
         .padding(.horizontal)
         .padding(.vertical, 8)
     }
@@ -197,84 +211,49 @@ private struct NewPiecesButton: View {
 
 // MARK: - Page Style
 
-/// Navigation bar, bottom button and Arabic layout shared by both pages.
+/// Navigation bar and bottom button shared by both pages.
+/// Language and layout direction follow the device language.
 private struct MatchPageStyle: ViewModifier {
     @Environment(\.dismiss) private var dismiss
 
     func body(content: Content) -> some View {
         content
             .iPhonePageStyle()
-            .navigationTitle("نتيجة التناسق")
+            // Cards stay lighter than the page background in dark mode.
+            .scrollContentBackground(.hidden)
+            .background(AppColors.groupedBackground)
+            .navigationTitle(Text("Match Result", comment: "Title of the two-piece match result screen."))
             .navigationBarBackButtonHidden(true)
             .toolbar {
                 ToolbarItem(placement: .navigation) { backButton }
                 ToolbarItem(placement: .principal) { pageTitle }
             }
             .safeAreaInset(edge: .bottom) { NewPiecesButton() }
-            .environment(\.layoutDirection, .rightToLeft)
-            .environment(\.locale, Locale(identifier: "ar"))
     }
 
-    // Note: VoiceOver speaks trait names in the device language, so the button and
-    // header traits are removed below to keep the speech Arabic on non-Arabic devices.
+    // VoiceOver now speaks in the app language, so the button and header traits stay.
 
     private var backButton: some View {
         Button {
             dismiss()
         } label: {
+            // backward flips automatically: right in Arabic, left in English.
             Image(systemName: "chevron.backward")
         }
-        .tint(.primary)
-        .accessibilityLabel(Text(arabic: "الرجوع إلى الرئيسية"))
-        .accessibilityRemoveTraits(.isButton)
+        .tint(AppColors.primary)
+        .accessibilityLabel(Text("Return to Home", comment: "VoiceOver label for the back button on the match result screen."))
     }
 
     private var pageTitle: some View {
-        Text(arabic: "نتيجة التناسق")
+        Text("Match Result", comment: "Title of the two-piece match result screen.")
             .font(.headline)
-            .accessibilityRemoveTraits(.isHeader)
-    }
-}
-
-// MARK: - Helpers
-
-private extension Text {
-    /// Skips localization lookup; the string is already Arabic.
-    init(arabic string: String) {
-        self.init(verbatim: string)
-    }
-}
-
-private extension Int {
-    /// The number spelled out in Arabic, for VoiceOver.
-    var arabicWords: String {
-        let formatter = NumberFormatter()
-        formatter.locale = Locale(identifier: "ar")
-        formatter.numberStyle = .spellOut
-        return formatter.string(from: NSNumber(value: self)) ?? "\(self)"
+            .accessibilityAddTraits(.isHeader)
     }
 }
 
 // MARK: - Styling
 
-// The non-iOS branches only keep the file compiling for a Mac destination.
-
-private extension Color {
-    #if os(iOS)
-    static let buttonText = Color(uiColor: .systemBackground)
-    static let swatchBorder = Color(uiColor: .separator)
-    /// #6C6C70 in light mode, the system secondary label in dark mode.
-    static let secondaryText = Color(uiColor: UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? .secondaryLabel
-            : UIColor(red: 108 / 255, green: 108 / 255, blue: 112 / 255, alpha: 1)
-    })
-    #else
-    static let buttonText = Color(nsColor: .windowBackgroundColor)
-    static let swatchBorder = Color(nsColor: .separatorColor)
-    static let secondaryText = Color.secondary
-    #endif
-}
+// Colors come from AppColors (Theme.swift) and follow the device appearance.
 
 private extension View {
     func matchPageStyle() -> some View {
@@ -309,41 +288,41 @@ private extension View {
 extension MatchResult {
     static let highSample = MatchResult(
         first: MatchPiece(
-            title: "القطعة الأولى",
+            title: CaptureStep.first.placeholder,
             color: Color(red: 0.23, green: 0.36, blue: 0.79),
-            details: "أزرق، مخططة بخطوط عمودية"
+            details: String(localized: "Blue, vertical stripes", comment: "Sample data for previews: description of a clothing piece.")
         ),
         second: MatchPiece(
-            title: "القطعة الثانية",
+            title: CaptureStep.second.placeholder,
             color: Color(red: 0.07, green: 0.07, blue: 0.07),
-            details: "أسود، سادة بدون نقشة"
+            details: String(localized: "Black, solid with no pattern", comment: "Sample data for previews: description of a clothing piece.")
         ),
         percent: 82,
-        rating: "تناسق ممتاز",
+        rating: String(localized: "Excellent match", comment: "Sample data for previews: rating for a high match score."),
         suggestions: []
     )
 
     static let lowSample = MatchResult(
         first: MatchPiece(
-            title: "القطعة الأولى",
+            title: CaptureStep.first.placeholder,
             color: Color(red: 0.85, green: 0.49, blue: 0.25),
-            details: "برتقالي، منقّشة"
+            details: String(localized: "Orange, patterned", comment: "Sample data for previews: description of a clothing piece.")
         ),
         second: MatchPiece(
-            title: "القطعة الثانية",
+            title: CaptureStep.second.placeholder,
             color: Color(red: 0.29, green: 0.54, blue: 0.29),
-            details: "أخضر، منقّشة"
+            details: String(localized: "Green, patterned", comment: "Sample data for previews: description of a clothing piece.")
         ),
         percent: 10,
-        rating: "تناسق ضعيف",
+        rating: String(localized: "Poor match", comment: "Sample data for previews: rating for a low match score."),
         suggestions: [
             Suggestion(
-                title: "القطعة الأولى (برتقالي)",
-                text: "بدّلها بلون بيج أو أبيض أو بنفسجي ليناسب القطعة الثانية."
+                title: String(localized: "First Piece (Orange)", comment: "Sample data for previews: suggestion title for the first piece."),
+                text: String(localized: "Swap it for beige, white, or purple to go with the second piece.", comment: "Sample data for previews: suggestion for the first piece.")
             ),
             Suggestion(
-                title: "القطعة الثانية (أخضر)",
-                text: "بدّلها بلون بيج أو أبيض أو أزرق، أو اختر قطعة سادة لأن القطعتين منقّشتان."
+                title: String(localized: "Second Piece (Green)", comment: "Sample data for previews: suggestion title for the second piece."),
+                text: String(localized: "Swap it for beige, white, or blue, or choose a solid piece because both pieces are patterned.", comment: "Sample data for previews: suggestion for the second piece.")
             ),
         ]
     )
@@ -360,16 +339,18 @@ struct MatchResultDemo: View {
     var body: some View {
         NavigationStack(path: $path) {
             List {
-                NavigationLink("تناسق عالي", value: MatchResult.highSample)
-                NavigationLink("تناسق منخفض", value: MatchResult.lowSample)
+                NavigationLink(value: MatchResult.highSample) {
+                    Text("High Match", comment: "Test screen: opens the high match sample.")
+                }
+                NavigationLink(value: MatchResult.lowSample) {
+                    Text("Low Match", comment: "Test screen: opens the low match sample.")
+                }
             }
-            .navigationTitle("الرئيسية")
+            .navigationTitle(Text("Home", comment: "Test screen title."))
             .navigationDestination(for: MatchResult.self) { result in
                 MatchResultPage(result: result)
             }
         }
-        .environment(\.layoutDirection, .rightToLeft)
-        .environment(\.locale, Locale(identifier: "ar"))
     }
 }
 
@@ -377,11 +358,43 @@ struct MatchResultDemo: View {
     MatchResultDemo()
 }
 
-#Preview("High Match") {
+#Preview("High Match – Arabic") {
     MatchResultDemo(result: .highSample)
+        .previewLanguage("ar")
 }
 
-#Preview("Low Match") {
+#Preview("High Match – English") {
+    MatchResultDemo(result: .highSample)
+        .previewLanguage("en")
+}
+
+#Preview("Low Match – Arabic") {
     MatchResultDemo(result: .lowSample)
+        .previewLanguage("ar")
+}
+
+#Preview("Low Match – English") {
+    MatchResultDemo(result: .lowSample)
+        .previewLanguage("en")
+}
+
+#Preview("High Match – Light") {
+    MatchResultDemo(result: .highSample)
+        .preferredColorScheme(.light)
+}
+
+#Preview("High Match – Dark") {
+    MatchResultDemo(result: .highSample)
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Low Match – Light") {
+    MatchResultDemo(result: .lowSample)
+        .preferredColorScheme(.light)
+}
+
+#Preview("Low Match – Dark") {
+    MatchResultDemo(result: .lowSample)
+        .preferredColorScheme(.dark)
 }
 

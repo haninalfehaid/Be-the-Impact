@@ -20,21 +20,25 @@ nonisolated struct ClothingClassification: Sendable {
         label != "Other" && confidence >= Self.minimumConfidence
     }
 
-    /// اسم القطعة بالعربي عشان نعرضه ويقرأه VoiceOver
-    var arabicName: String {
+    /// اسم القطعة بلغة التطبيق، للعرض والـ VoiceOver بس (المنطق يستخدم label)
+    var localizedName: String { Self.localizedName(for: label) }
+
+    /// يترجم اسم الفئة من المودل. أي نوع جديد ما له ترجمة يطلع "قطعة ملابس"
+    /// (ما نعرض اسم المودل الإنجليزي للمستخدم)
+    static func localizedName(for label: String) -> String {
         switch label {
-        case "TShirt":     return "تيشيرت"
-        case "LongSleeve": return "بلوزة بكم طويل"
-        case "Shirt":      return "قميص"
-        case "Hoodie":     return "هودي"
-        case "Jacket":     return "جاكيت"
-        case "Pants":      return "بنطلون"
-        case "Shorts":     return "شورت"
-        case "Skirt":      return "تنورة"
-        case "Dress":      return "فستان"
-        case "Shoes":      return "حذاء"
-        case "Hat":        return "قبعة"
-        default:           return label
+        case "TShirt":     String(localized: "T-shirt", comment: "Clothing type.")
+        case "LongSleeve": String(localized: "Long-sleeve top", comment: "Clothing type.")
+        case "Shirt":      String(localized: "Shirt", comment: "Clothing type.")
+        case "Hoodie":     String(localized: "Hoodie", comment: "Clothing type.")
+        case "Jacket":     String(localized: "Jacket", comment: "Clothing type.")
+        case "Pants":      String(localized: "Pants", comment: "Clothing type.")
+        case "Shorts":     String(localized: "Shorts", comment: "Clothing type.")
+        case "Skirt":      String(localized: "Skirt", comment: "Clothing type.")
+        case "Dress":      String(localized: "Dress", comment: "Clothing type.")
+        case "Shoes":      String(localized: "Shoes", comment: "Clothing type.")
+        case "Hat":        String(localized: "Hat", comment: "Clothing type.")
+        default:           String(localized: "Clothing item", comment: "Clothing type shown when the model returns a type the app has no name for yet.")
         }
     }
 }

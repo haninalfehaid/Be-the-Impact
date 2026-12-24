@@ -1,8 +1,9 @@
 import Foundation
 
 nonisolated struct GarmentColorResult: Equatable, Sendable {
-    let name: String
-    let secondName: String
+    /// Fixed color value. Use `name.localizedName` for display.
+    let name: GarmentColorName
+    let secondName: GarmentColorName
     /// CIEDE2000 distance to the first name. Lower is closer.
     let distance: Double
     let isReliable: Bool

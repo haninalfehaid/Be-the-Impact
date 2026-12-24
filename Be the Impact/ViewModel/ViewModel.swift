@@ -7,10 +7,14 @@ struct ResultViewModel {
         self.result = result
     }
 
-    var type: String { result.type }
-    var colorName: String { result.colorName }
-    var pattern: String { result.pattern }
-    var match: String { result.match }
+    // للعرض بس – القيم الثابتة في result
+    var type: String { ClothingClassification.localizedName(for: result.typeLabel) }
+    var colorName: String { result.colorName?.localizedName ?? GarmentColorName.unclearName }
+    var pattern: String { result.pattern.localizedName }
+    /// للعرض بس – المنطق يعتمد على result.match == nil مو على النص
+    var match: String {
+        result.match ?? String(localized: "Not available yet", comment: "Shown as the matching color while that feature is not ready.")
+    }
 
     var color: Color {
         let hex = result.colorHex
@@ -21,12 +25,14 @@ struct ResultViewModel {
     }
 
     /// اللي ينطقه VoiceOver لما تنفتح الصفحة. ما نذكر اللون المناسب دامه غير متوفر
+    /// جملة كاملة لكل حالة، مو كلمات مركبة على بعض
     var announcement: String {
-        var text = "نتيجة الفحص: نوع القطعة \(type)، اللون \(colorName)، النقشة \(pattern)"
-        if match != ScanResult.matchUnavailable {
-            text += "، اللون المناسب \(match)"
+        if let match = result.match {
+            return String(localized: "Scan result: piece type \(type), color \(colorName), pattern \(pattern), matching color \(match)",
+                          comment: "VoiceOver announcement on the scan result screen. Variables in order: clothing type, color name, pattern, matching color.")
         }
-        return text
+        return String(localized: "Scan result: piece type \(type), color \(colorName), pattern \(pattern)",
+                      comment: "VoiceOver announcement on the scan result screen. Variables in order: clothing type, color name, pattern.")
     }
 
     /// ينتظر شوي لين يخلص VoiceOver من إعلان الصفحة الجديدة، ثم ينطق النتيجة

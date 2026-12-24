@@ -12,8 +12,24 @@ struct ContentView: View {
     }
 }
 
-#Preview {
+#Preview("Light") {
     ContentView()
+        .preferredColorScheme(.light)
+}
+
+#Preview("Dark") {
+    ContentView()
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Arabic") {
+    ContentView()
+        .previewLanguage("ar")
+}
+
+#Preview("English") {
+    ContentView()
+        .previewLanguage("en")
 }
 
 #Playground {

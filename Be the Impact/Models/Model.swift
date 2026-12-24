@@ -1,11 +1,12 @@
 
+/// نتيجة فحص قطعة وحدة – كل القيم ثابتة (ما تعتمد على اللغة)، والترجمة في ResultViewModel للعرض بس
 struct ScanResult {
-    let type :String
-    let colorName: String
+    /// اسم الفئة الأصلي من مودل ClothesClassifier، مثال: "Shirt"
+    let typeLabel: String
+    /// اللون كقيمة ثابتة. nil = غير واضح
+    let colorName: GarmentColorName?
     let colorHex: UInt
-    let pattern: String
-    let match: String
-
-    /// مؤقت لين يجهز منطق اللون المناسب
-    static let matchUnavailable = "غير متوفر حاليًا"
+    let pattern: ClothingPattern
+    /// اللون المناسب. nil = غير متوفر (مؤقت لين يجهز منطق اللون المناسب)
+    let match: String?
 }

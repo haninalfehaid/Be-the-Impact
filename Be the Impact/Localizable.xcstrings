@@ -1,0 +1,1470 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "%@ percent, %@" : {
+      "comment" : "VoiceOver value of the match score. The first variable is the number spelled out in words; the second is the rating text.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@ بالمئة، %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ percent, %2$@"
+          }
+        }
+      }
+    },
+    "%@, %@" : {
+      "comment" : "VoiceOver label for a row. The first variable is the row title; the second is its description.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@، %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, %2$@"
+          }
+        }
+      }
+    },
+    "%@, Color: %@, Pattern: %@" : {
+      "comment" : "Summary of a captured clothing piece. Variables in order: clothing type, color name, pattern name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "%1$@، اللون: %2$@، النقشة: %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@, Color: %2$@, Pattern: %3$@"
+          }
+        }
+      }
+    },
+    "Analyzing" : {
+      "comment" : "VoiceOver announcement when photo analysis starts.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "جاري التحليل"
+          }
+        }
+      }
+    },
+    "Analyzing…" : {
+      "comment" : "Status under the camera while the photo is being analyzed.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "جاري التحليل…"
+          }
+        }
+      }
+    },
+    "Another Piece" : {
+      "comment" : "Button on the scan result screen to scan another piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قطعة أخرى"
+          }
+        }
+      }
+    },
+    "Back to Home" : {
+      "comment" : "VoiceOver label for the back button that returns to the home screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "رجوع إلى الرئيسية"
+          }
+        }
+      }
+    },
+    "Beige" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بيج"
+          }
+        }
+      }
+    },
+    "Beige, white, or orange" : {
+      "comment" : "Sample data for previews: matching colors.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بيج أو أبيض أو برتقالي"
+          }
+        }
+      }
+    },
+    "Black" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أسود"
+          }
+        }
+      }
+    },
+    "Black, solid with no pattern" : {
+      "comment" : "Sample data for previews: description of a clothing piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أسود، سادة بدون نقشة"
+          }
+        }
+      }
+    },
+    "Blue, vertical stripes" : {
+      "comment" : "Sample data for previews: description of a clothing piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أزرق، مخططة بخطوط عمودية"
+          }
+        }
+      }
+    },
+    "Brown" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بني"
+          }
+        }
+      }
+    },
+    "Burgundy" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "عنابي"
+          }
+        }
+      }
+    },
+    "Camel" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "جملي"
+          }
+        }
+      }
+    },
+    "Camera" : {
+      "comment" : "VoiceOver label for the live camera preview.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الكاميرا"
+          }
+        }
+      }
+    },
+    "Camera Frame" : {
+      "comment" : "VoiceOver label for the camera frame before the camera starts.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "إطار الكاميرا"
+          }
+        }
+      }
+    },
+    "Camera Is Off" : {
+      "comment" : "Title shown in the camera frame when camera permission is denied.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الكاميرا غير مفعّلة"
+          }
+        }
+      }
+    },
+    "Charcoal" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فحمي"
+          }
+        }
+      }
+    },
+    "Checked" : {
+      "comment" : "Clothing pattern name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كاروهات"
+          }
+        }
+      }
+    },
+    "Clothing item" : {
+      "comment" : "Clothing type shown when the model returns a type the app has no name for yet.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قطعة ملابس"
+          }
+        }
+      }
+    },
+    "Color" : {
+      "comment" : "Scan result row label for the detected color.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اللون"
+          }
+        }
+      }
+    },
+    "Color, pattern, and what goes with it" : {
+      "comment" : "Home card subtitle under 'Scan a Piece'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اللون والنقشة وما يناسبها"
+          }
+        }
+      }
+    },
+    "Color: %@, Pattern: %@" : {
+      "comment" : "Summary of a captured clothing piece when its type is unknown. Variables in order: color name, pattern name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اللون: %1$@، النقشة: %2$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Color: %1$@, Pattern: %2$@"
+          }
+        }
+      }
+    },
+    "color.unclear" : {
+      "comment" : "Shown as the color when it could not be recognized. Masculine in Arabic (refers to the color).",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "غير واضح"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unclear"
+          }
+        }
+      }
+    },
+    "Coral" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مرجاني"
+          }
+        }
+      }
+    },
+    "Couldn’t recognize the piece. Take the photo again." : {
+      "comment" : "Shown and announced when the clothing type could not be recognized.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ما قدرت أتعرف على القطعة، صورها مرة ثانية"
+          }
+        }
+      }
+    },
+    "Couldn’t take the photo. Take it again." : {
+      "comment" : "Shown and announced when the camera failed to take a photo.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ما قدرت آخذ الصورة، صورها مرة ثانية"
+          }
+        }
+      }
+    },
+    "Cream" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كريمي"
+          }
+        }
+      }
+    },
+    "Dark blue" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أزرق غامق"
+          }
+        }
+      }
+    },
+    "Dark brown" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بني غامق"
+          }
+        }
+      }
+    },
+    "Dark gray" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "رمادي غامق"
+          }
+        }
+      }
+    },
+    "Dark green" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أخضر غامق"
+          }
+        }
+      }
+    },
+    "Dark red" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أحمر غامق"
+          }
+        }
+      }
+    },
+    "Denim" : {
+      "comment" : "Clothing pattern name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "جينز"
+          }
+        }
+      }
+    },
+    "Denim blue" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أزرق جينز"
+          }
+        }
+      }
+    },
+    "Dress" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فستان"
+          }
+        }
+      }
+    },
+    "Excellent match" : {
+      "comment" : "Sample data for previews: rating for a high match score.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تناسق ممتاز"
+          }
+        }
+      }
+    },
+    "First Piece" : {
+      "comment" : "Name of the first clothing piece in the two-piece match flow.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "القطعة الأولى"
+          }
+        }
+      }
+    },
+    "First Piece (Orange)" : {
+      "comment" : "Sample data for previews: suggestion title for the first piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "القطعة الأولى (برتقالي)"
+          }
+        }
+      }
+    },
+    "First piece captured: %@" : {
+      "comment" : "VoiceOver label for the captured first piece card. The variable is the piece summary (type, color, pattern).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تم تصوير القطعة الأولى: %@"
+          }
+        }
+      }
+    },
+    "First piece captured: %@. Photograph the second piece." : {
+      "comment" : "VoiceOver announcement after the first piece is photographed. The variable is the piece summary (type, color, pattern).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تم تصوير القطعة الأولى: %@. صوّر القطعة الثانية"
+          }
+        }
+      }
+    },
+    "Floral" : {
+      "comment" : "Clothing pattern name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مشجرة"
+          }
+        }
+      }
+    },
+    "Fuchsia" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فوشي"
+          }
+        }
+      }
+    },
+    "Graphic print" : {
+      "comment" : "Clothing pattern name: the piece has a printed drawing or graphic.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فيها رسمة"
+          }
+        }
+      }
+    },
+    "Gray" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "رمادي"
+          }
+        }
+      }
+    },
+    "Green" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أخضر"
+          }
+        }
+      }
+    },
+    "Green, patterned" : {
+      "comment" : "Sample data for previews: description of a clothing piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أخضر، منقّشة"
+          }
+        }
+      }
+    },
+    "Hat" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قبعة"
+          }
+        }
+      }
+    },
+    "High Match" : {
+      "comment" : "Test screen: opens the high match sample.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تناسق عالي"
+          }
+        }
+      }
+    },
+    "Home" : {
+      "comment" : "Test screen title.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الرئيسية"
+          }
+        }
+      }
+    },
+    "Hoodie" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "هودي"
+          }
+        }
+      }
+    },
+    "Jacket" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "جاكيت"
+          }
+        }
+      }
+    },
+    "Light blue" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أزرق فاتح"
+          }
+        }
+      }
+    },
+    "Light brown" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بني فاتح"
+          }
+        }
+      }
+    },
+    "Light gray" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "رمادي فاتح"
+          }
+        }
+      }
+    },
+    "Light green" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أخضر فاتح"
+          }
+        }
+      }
+    },
+    "Light orange" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "برتقالي فاتح"
+          }
+        }
+      }
+    },
+    "Light pink" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وردي فاتح"
+          }
+        }
+      }
+    },
+    "Light red" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أحمر فاتح"
+          }
+        }
+      }
+    },
+    "Light yellow" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أصفر فاتح"
+          }
+        }
+      }
+    },
+    "Lilac" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ليلكي"
+          }
+        }
+      }
+    },
+    "Long-sleeve top" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بلوزة بكم طويل"
+          }
+        }
+      }
+    },
+    "Low Match" : {
+      "comment" : "Test screen: opens the low match sample.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تناسق منخفض"
+          }
+        }
+      }
+    },
+    "Match Result" : {
+      "comment" : "Title of the two-piece match result screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نتيجة التناسق"
+          }
+        }
+      }
+    },
+    "Match Score" : {
+      "comment" : "Label above the match percentage.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نسبة التناسق"
+          }
+        }
+      }
+    },
+    "Match score and a suggestion for each piece" : {
+      "comment" : "Home card subtitle under 'Match Two Pieces'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نسبة التناسق واقتراح لكل قطعة"
+          }
+        }
+      }
+    },
+    "Match Two Pieces" : {
+      "comment" : "Home card title. Opens the camera to check how well two clothing pieces match.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تناسق قطعتين"
+          }
+        }
+      }
+    },
+    "Matching Color" : {
+      "comment" : "Scan result row label for the color that goes well with the piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اللون المناسب"
+          }
+        }
+      }
+    },
+    "Mauve" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "موف"
+          }
+        }
+      }
+    },
+    "Medium blue" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أزرق متوسط"
+          }
+        }
+      }
+    },
+    "Mint" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نعناعي"
+          }
+        }
+      }
+    },
+    "Mustard" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "خردلي"
+          }
+        }
+      }
+    },
+    "Navy" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "كحلي"
+          }
+        }
+      }
+    },
+    "Not available yet" : {
+      "comment" : "Shown as the matching color while that feature is not ready.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "غير متوفر حاليًا"
+          }
+        }
+      }
+    },
+    "Off-white" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أوف وايت"
+          }
+        }
+      }
+    },
+    "Olive" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "زيتي"
+          }
+        }
+      }
+    },
+    "Open Settings" : {
+      "comment" : "Button that opens the Settings app to allow camera access.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فتح الإعدادات"
+          }
+        }
+      }
+    },
+    "Opens the camera to photograph both pieces" : {
+      "comment" : "VoiceOver hint for the 'Match Two Pieces' card.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "يفتح الكاميرا لتصوير القطعتين"
+          }
+        }
+      }
+    },
+    "Opens the camera to photograph the piece" : {
+      "comment" : "VoiceOver hint for the 'Scan a Piece' card.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "يفتح الكاميرا لتصوير القطعة"
+          }
+        }
+      }
+    },
+    "Orange" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "برتقالي"
+          }
+        }
+      }
+    },
+    "Orange, patterned" : {
+      "comment" : "Sample data for previews: description of a clothing piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "برتقالي، منقّشة"
+          }
+        }
+      }
+    },
+    "Pants" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بنطلون"
+          }
+        }
+      }
+    },
+    "Pattern" : {
+      "comment" : "Scan result row label for the detected pattern.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "النقشة"
+          }
+        }
+      }
+    },
+    "pattern.unclear" : {
+      "comment" : "Shown as the pattern when it could not be recognized. Feminine in Arabic (refers to the pattern).",
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "غير واضحة"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Unclear"
+          }
+        }
+      }
+    },
+    "Peach" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "خوخي"
+          }
+        }
+      }
+    },
+    "Photograph the First Piece" : {
+      "comment" : "Two-piece capture step title and shutter button label, step 1.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "صوّر القطعة الأولى"
+          }
+        }
+      }
+    },
+    "Photograph the Piece" : {
+      "comment" : "VoiceOver label for the shutter button on the single-piece scan screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تصوير القطعة"
+          }
+        }
+      }
+    },
+    "Photograph the Second Piece" : {
+      "comment" : "Two-piece capture step title and shutter button label, step 2.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "صوّر القطعة الثانية"
+          }
+        }
+      }
+    },
+    "Piece Type" : {
+      "comment" : "Scan result row label for the clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نوع القطعة"
+          }
+        }
+      }
+    },
+    "Pink" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "وردي"
+          }
+        }
+      }
+    },
+    "Place the first piece inside the frame, then tap the capture button" : {
+      "comment" : "VoiceOver hint for the camera frame, step 1.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ضع القطعة الأولى داخل الإطار ثم اضغط زر التصوير"
+          }
+        }
+      }
+    },
+    "Place the piece alone inside the frame" : {
+      "comment" : "Shown in the camera frame before the camera starts.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ضع القطعة وحدها داخل الإطار"
+          }
+        }
+      }
+    },
+    "Place the second piece inside the frame, then tap the capture button" : {
+      "comment" : "VoiceOver hint for the camera frame, step 2.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ضع القطعة الثانية داخل الإطار ثم اضغط زر التصوير"
+          }
+        }
+      }
+    },
+    "Polka dot" : {
+      "comment" : "Clothing pattern name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "منقطة"
+          }
+        }
+      }
+    },
+    "Poor match" : {
+      "comment" : "Sample data for previews: rating for a low match score.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تناسق ضعيف"
+          }
+        }
+      }
+    },
+    "Purple" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بنفسجي"
+          }
+        }
+      }
+    },
+    "Red" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أحمر"
+          }
+        }
+      }
+    },
+    "Return to Home" : {
+      "comment" : "VoiceOver label for the back button on the match result screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الرجوع إلى الرئيسية"
+          }
+        }
+      }
+    },
+    "Royal blue" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أزرق ملكي"
+          }
+        }
+      }
+    },
+    "Scan a Piece" : {
+      "comment" : "Home card title. Opens the camera to scan one clothing piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فحص قطعة"
+          }
+        }
+      }
+    },
+    "Scan Result" : {
+      "comment" : "Title of the single-piece scan result screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نتيجة الفحص"
+          }
+        }
+      }
+    },
+    "Scan result: piece type %@, color %@, pattern %@" : {
+      "comment" : "VoiceOver announcement on the scan result screen. Variables in order: clothing type, color name, pattern.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نتيجة الفحص: نوع القطعة %1$@، اللون %2$@، النقشة %3$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scan result: piece type %1$@, color %2$@, pattern %3$@"
+          }
+        }
+      }
+    },
+    "Scan result: piece type %@, color %@, pattern %@, matching color %@" : {
+      "comment" : "VoiceOver announcement on the scan result screen. Variables in order: clothing type, color name, pattern, matching color.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نتيجة الفحص: نوع القطعة %1$@، اللون %2$@، النقشة %3$@، اللون المناسب %4$@"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Scan result: piece type %1$@, color %2$@, pattern %3$@, matching color %4$@"
+          }
+        }
+      }
+    },
+    "Score not calculated yet" : {
+      "comment" : "Temporary rating on the match result screen until scoring is implemented.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "النسبة لم تُحسب بعد"
+          }
+        }
+      }
+    },
+    "Second Piece" : {
+      "comment" : "Name of the second clothing piece in the two-piece match flow.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "القطعة الثانية"
+          }
+        }
+      }
+    },
+    "Second Piece (Green)" : {
+      "comment" : "Sample data for previews: suggestion title for the second piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "القطعة الثانية (أخضر)"
+          }
+        }
+      }
+    },
+    "Second piece captured: %@" : {
+      "comment" : "VoiceOver announcement after the second piece is photographed. The variable is the piece summary (type, color, pattern).",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تم تصوير القطعة الثانية: %@"
+          }
+        }
+      }
+    },
+    "Shirt" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قميص"
+          }
+        }
+      }
+    },
+    "Shoes" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حذاء"
+          }
+        }
+      }
+    },
+    "Shorts" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "شورت"
+          }
+        }
+      }
+    },
+    "Skirt" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تنورة"
+          }
+        }
+      }
+    },
+    "Sky blue" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أزرق سماوي"
+          }
+        }
+      }
+    },
+    "Solid" : {
+      "comment" : "Clothing pattern name: one color with no pattern.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "سادة"
+          }
+        }
+      }
+    },
+    "Step %lld of %lld" : {
+      "comment" : "Two-piece capture progress. The first variable is the current step; the second is the total number of steps.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الخطوة %1$lld من %2$lld"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Step %1$lld of %2$lld"
+          }
+        }
+      }
+    },
+    "Striped" : {
+      "comment" : "Clothing pattern name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مخططة"
+          }
+        }
+      }
+    },
+    "Swap it for beige, white, or blue, or choose a solid piece because both pieces are patterned." : {
+      "comment" : "Sample data for previews: suggestion for the second piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بدّلها بلون بيج أو أبيض أو أزرق، أو اختر قطعة سادة لأن القطعتين منقّشتان."
+          }
+        }
+      }
+    },
+    "Swap it for beige, white, or purple to go with the second piece." : {
+      "comment" : "Sample data for previews: suggestion for the first piece.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "بدّلها بلون بيج أو أبيض أو بنفسجي ليناسب القطعة الثانية."
+          }
+        }
+      }
+    },
+    "T-shirt" : {
+      "comment" : "Clothing type.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تيشيرت"
+          }
+        }
+      }
+    },
+    "The analysis is an estimate and is affected by lighting." : {
+      "comment" : "Disclaimer at the bottom of the home screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "التحليل تقديري ويتأثر بالإضاءة."
+          }
+        }
+      }
+    },
+    "The result is an estimate and is affected by lighting." : {
+      "comment" : "Disclaimer under the scan result.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "النتيجة تقديرية وتتأثر بالإضاءة."
+          }
+        }
+      }
+    },
+    "The two pieces go well together." : {
+      "comment" : "Footer under the match score when the two pieces match well.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "القطعتان تناسبان بعضهما."
+          }
+        }
+      }
+    },
+    "Turn on camera access in Settings" : {
+      "comment" : "Shown in the camera frame when camera permission is denied.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فعّل إذن الكاميرا من الإعدادات"
+          }
+        }
+      }
+    },
+    "Turn on the camera in Settings so you can photograph your pieces" : {
+      "comment" : "Explanation shown in the camera frame when camera permission is denied.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "فعّل الكاميرا من الإعدادات عشان تقدر تصوّر القطع"
+          }
+        }
+      }
+    },
+    "Turquoise" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تركوازي"
+          }
+        }
+      }
+    },
+    "Two New Pieces" : {
+      "comment" : "Button at the bottom of the match result screen to start over with two new pieces.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قطعتان جديدتان"
+          }
+        }
+      }
+    },
+    "White" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أبيض"
+          }
+        }
+      }
+    },
+    "Yellow" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أصفر"
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.3"
+}

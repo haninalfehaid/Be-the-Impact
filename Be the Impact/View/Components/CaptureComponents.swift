@@ -6,12 +6,13 @@ import AVFoundation
 
 // MARK: - زر الرجوع الزجاجي (سهم بس، مثل زر أبل الافتراضي)
 struct GlassBackButton: View {
-    /// اسم الشاشة اللي نرجع لها – ما يطلع على الشاشة، بس VoiceOver يقرأه
-    let title: String
+    /// اللي يقرأه VoiceOver – جملة كاملة مثل "رجوع إلى الرئيسية"، ما يطلع على الشاشة
+    let accessibilityText: LocalizedStringResource
     let action: () -> Void
 
     var body: some View {
         Button(action: action) {
+            // backward ينقلب تلقائياً: يمين بالعربي ويسار بالإنجليزي
             Image(systemName: "chevron.backward")
                 .font(.system(size: 17, weight: .semibold))
                 .foregroundStyle(AppColors.primary)
@@ -19,7 +20,7 @@ struct GlassBackButton: View {
                 .glassBackground(in: Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel("رجوع إلى \(title)")
+        .accessibilityLabel(Text(accessibilityText))
     }
 }
 
@@ -42,10 +43,12 @@ struct StepProgressView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("الخطوة \(currentStep.arabicDigits) من \(totalSteps.arabicDigits)")
+            // الأرقام تنكتب حسب إعدادات الجوال (١ أو 1)
+            Text("Step \(currentStep) of \(totalSteps)", comment: "Two-piece capture progress. The first variable is the current step; the second is the total number of steps.")
                 .font(AppFonts.footnote)
                 .foregroundStyle(AppColors.secondaryText)
 
+            // الخطوة الأولى في بداية السطر: يمين بالعربي ويسار بالإنجليزي
             HStack(spacing: 8) {
                 ForEach(1...totalSteps, id: \.self) { step in
                     Capsule()
@@ -53,17 +56,17 @@ struct StepProgressView: View {
                         .frame(height: 4)
                 }
             }
-            // الخطوة الأولى دايماً على اليمين
-            .environment(\.layoutDirection, .rightToLeft)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("الخطوة \(currentStep) من \(totalSteps)")
+        .accessibilityLabel(Text("Step \(currentStep) of \(totalSteps)", comment: "Two-piece capture progress. The first variable is the current step; the second is the total number of steps."))
     }
 }
 
 // MARK: - إطار الكاميرا
 struct CameraFrameView: View {
     let placeholder: String
+    /// تلميح VoiceOver، جملة كاملة مثل "ضع القطعة الأولى داخل الإطار ثم اضغط زر التصوير"
+    let hint: String
     /// لو فيه جلسة شغالة نعرض الكاميرا، لو nil نعرض الأيقونة والنص
     var session: AVCaptureSession?
     var permissionDenied = false
@@ -80,8 +83,8 @@ struct CameraFrameView: View {
                 CameraPreview(session: session)
                     .clipShape(shape)
                     .accessibilityElement()
-                    .accessibilityLabel("الكاميرا")
-                    .accessibilityHint("ضع \(placeholder) داخل الإطار ثم اضغط زر التصوير")
+                    .accessibilityLabel(Text("Camera", comment: "VoiceOver label for the live camera preview."))
+                    .accessibilityHint(hint)
             } else if permissionDenied {
                 CameraPermissionDeniedView()
             } else {
@@ -93,12 +96,15 @@ struct CameraFrameView: View {
                 }
                 .foregroundStyle(AppColors.secondaryText)
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel("إطار الكاميرا")
-                .accessibilityHint("ضع \(placeholder) داخل الإطار ثم اضغط زر التصوير")
+                .accessibilityLabel(Text("Camera Frame", comment: "VoiceOver label for the camera frame before the camera starts."))
+                .accessibilityHint(hint)
             }
 
+            // فوق الصورة الحية: أبيض مع ظل غامق يبان مهما كانت الصورة أو الوضع
             CornerBrackets()
-                .stroke(AppColors.primary, style: StrokeStyle(lineWidth: 4))
+                .stroke(session != nil ? AppColors.cameraOverlay : AppColors.primary,
+                        style: StrokeStyle(lineWidth: 4))
+                .shadow(color: session != nil ? AppColors.cameraOverlayShadow : .clear, radius: 2)
                 .padding(22)
                 .accessibilityHidden(true)
         }
@@ -116,11 +122,11 @@ private struct CameraPermissionDeniedView: View {
                 .foregroundStyle(AppColors.secondaryText)
                 .accessibilityHidden(true)
 
-            Text("الكاميرا غير مفعّلة")
+            Text("Camera Is Off", comment: "Title shown in the camera frame when camera permission is denied.")
                 .font(AppFonts.headline)
                 .foregroundStyle(AppColors.primary)
 
-            Text("فعّل الكاميرا من الإعدادات عشان تقدر تصوّر القطع")
+            Text("Turn on the camera in Settings so you can photograph your pieces", comment: "Explanation shown in the camera frame when camera permission is denied.")
                 .font(AppFonts.subheadline)
                 .foregroundStyle(AppColors.secondaryText)
                 .multilineTextAlignment(.center)
@@ -130,9 +136,9 @@ private struct CameraPermissionDeniedView: View {
                     openURL(url)
                 }
             } label: {
-                Text("فتح الإعدادات")
+                Text("Open Settings", comment: "Button that opens the Settings app to allow camera access.")
                     .font(AppFonts.headline)
-                    .foregroundStyle(AppColors.background)
+                    .foregroundStyle(AppColors.onPrimary)
                     .padding(.horizontal, 24)
                     .padding(.vertical, 12)
                     .background(AppColors.primary, in: Capsule())
@@ -195,13 +201,28 @@ struct CaptureButton: View {
 
 // MARK: - بطاقة القطعة اللي تم تصويرها
 struct CapturedPieceRow: View {
-    let title: String
+    /// الخطوة اللي انصورت فيها القطعة – منها العنوان وجملة VoiceOver
+    let step: CaptureStep
     let piece: ClothingPiece
+
+    private var title: String { step.placeholder }
+
+    /// جملة كاملة لكل خطوة، مو كلمات مركبة على بعض
+    private var capturedLabel: String {
+        switch step {
+        case .first:
+            String(localized: "First piece captured: \(piece.summary)", comment: "VoiceOver label for the captured first piece card. The variable is the piece summary (type, color, pattern).")
+        case .second:
+            String(localized: "Second piece captured: \(piece.summary)", comment: "VoiceOver announcement after the second piece is photographed. The variable is the piece summary (type, color, pattern).")
+        }
+    }
 
     var body: some View {
         HStack(spacing: 12) {
             RoundedRectangle(cornerRadius: 10)
                 .fill(piece.color)
+                // حد خفيف عشان لون القطعة يبان لو قريب من لون البطاقة
+                .stroke(AppColors.swatchBorder, lineWidth: 1)
                 .frame(width: 44, height: 44)
 
             VStack(alignment: .leading, spacing: 4) {
@@ -222,6 +243,6 @@ struct CapturedPieceRow: View {
         .padding(14)
         .background(AppColors.gray1, in: RoundedRectangle(cornerRadius: 20))
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("تم تصوير \(title): \(piece.summary)")
+        .accessibilityLabel(capturedLabel)
     }
 }

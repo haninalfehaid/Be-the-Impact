@@ -12,13 +12,13 @@ struct TwoPieceCaptureView: View {
 
             // MARK: الشريط العلوي (زر الرجوع + العنوان)
             ZStack {
-                Text("تناسق قطعتين")
+                Text("Match Two Pieces", comment: "Home card title. Opens the camera to check how well two clothing pieces match.")
                     .font(AppFonts.headline)
                     .foregroundStyle(AppColors.primary)
                     .accessibilityAddTraits(.isHeader)
 
                 HStack {
-                    GlassBackButton(title: "الرئيسية") {
+                    GlassBackButton(accessibilityText: LocalizedStringResource("Back to Home", comment: "VoiceOver label for the back button that returns to the home screen.")) {
                         dismiss()
                     }
                     Spacer()
@@ -45,12 +45,13 @@ struct TwoPieceCaptureView: View {
 
             // بطاقة القطعة الأولى تطلع بس في الخطوة الثانية
             if viewModel.currentStep == .second, let first = viewModel.firstPiece {
-                CapturedPieceRow(title: "القطعة الأولى", piece: first)
+                CapturedPieceRow(step: .first, piece: first)
                     .transition(.opacity)
             }
 
             CameraFrameView(
                 placeholder: viewModel.currentStep.placeholder,
+                hint: viewModel.currentStep.frameHint,
                 session: viewModel.camera.isRunning ? viewModel.camera.session : nil,
                 permissionDenied: viewModel.camera.permissionDenied
             )
@@ -66,7 +67,6 @@ struct TwoPieceCaptureView: View {
         .padding(.top, 8)
         .padding(.bottom, 8)
         .background(AppColors.background)
-        .environment(\.layoutDirection, .rightToLeft)
         .animation(.easeInOut, value: viewModel.currentStep)
 
         // نخفي شريط النظام لأن عندنا شريطنا الخاص فوق
@@ -83,10 +83,30 @@ struct TwoPieceCaptureView: View {
     }
 }
 
-#Preview {
+#Preview("Light") {
     NavigationStack {
         TwoPieceCaptureView()
     }
-    .environment(\.layoutDirection, .rightToLeft)
     .preferredColorScheme(.light)
+}
+
+#Preview("Dark") {
+    NavigationStack {
+        TwoPieceCaptureView()
+    }
+    .preferredColorScheme(.dark)
+}
+
+#Preview("Arabic") {
+    NavigationStack {
+        TwoPieceCaptureView()
+    }
+    .previewLanguage("ar")
+}
+
+#Preview("English") {
+    NavigationStack {
+        TwoPieceCaptureView()
+    }
+    .previewLanguage("en")
 }

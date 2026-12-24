@@ -24,8 +24,7 @@ final class TwoPieceCaptureViewModel {
     private let patternClassifier = PatternClassifier()
     let totalSteps = 2
 
-    private static let retryText = "ما قدرت أتعرف على القطعة، صورها مرة ثانية"
-    private static let unclearColor = "غير واضح"
+    private static let retryText = String(localized: "Couldn’t recognize the piece. Take the photo again.", comment: "Shown and announced when the clothing type could not be recognized.")
 
     /// زر التصوير يتعطل لو المستخدم رفض إذن الكاميرا
     var canCapture: Bool { !isCapturing && !camera.permissionDenied }
@@ -34,11 +33,11 @@ final class TwoPieceCaptureViewModel {
     var matchResult: MatchResult? {
         guard let firstPiece, let secondPiece else { return nil }
         return MatchResult(
-            first: MatchPiece(title: "القطعة الأولى", color: firstPiece.color, details: firstPiece.summary),
-            second: MatchPiece(title: "القطعة الثانية", color: secondPiece.color, details: secondPiece.summary),
+            first: MatchPiece(title: CaptureStep.first.placeholder, color: firstPiece.color, details: firstPiece.summary),
+            second: MatchPiece(title: CaptureStep.second.placeholder, color: secondPiece.color, details: secondPiece.summary),
             // TODO: النسبة والاقتراحات مؤقتة لين يجهز حساب التناسق
             percent: 0,
-            rating: "النسبة لم تُحسب بعد",
+            rating: String(localized: "Score not calculated yet", comment: "Temporary rating on the match result screen until scoring is implemented."),
             suggestions: []
         )
     }
@@ -91,7 +90,8 @@ final class TwoPieceCaptureViewModel {
 
         store(ClothingPiece(
             image: image,
-            colorName: garmentColor?.name ?? Self.unclearColor,
+            // قيمة ثابتة، nil = غير واضح
+            colorName: garmentColor?.name,
             color: garmentColor.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) } ?? AppColors.gray2,
             pattern: pattern,
             classification: classification
@@ -104,11 +104,11 @@ final class TwoPieceCaptureViewModel {
         case .first:
             firstPiece = piece
             currentStep = .second
-            announce("تم تصوير القطعة الأولى: \(piece.summary). صوّر القطعة الثانية")
+            announce(String(localized: "First piece captured: \(piece.summary). Photograph the second piece.", comment: "VoiceOver announcement after the first piece is photographed. The variable is the piece summary (type, color, pattern)."))
 
         case .second:
             secondPiece = piece
-            announce("تم تصوير القطعة الثانية: \(piece.summary)")
+            announce(String(localized: "Second piece captured: \(piece.summary)", comment: "VoiceOver announcement after the second piece is photographed. The variable is the piece summary (type, color, pattern)."))
             goToResult = true
         }
     }

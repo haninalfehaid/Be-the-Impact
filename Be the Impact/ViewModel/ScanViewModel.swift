@@ -32,10 +32,12 @@ final class ScanViewModel {
     /// false لما يطلع المستخدم من الشاشة، عشان ما ننتقل للنتيجة بعدها
     private var isActive = false
 
-    private static let analyzingText = "جاري التحليل"
-    private static let retryTypeText = "ما قدرت أتعرف على القطعة، صورها مرة ثانية"
-    private static let retryPhotoText = "ما قدرت آخذ الصورة، صورها مرة ثانية"
-    private static let unclearColor = "غير واضح"
+    /// يطلع تحت الكاميرا وقت التحليل
+    private static let analyzingStatus = String(localized: "Analyzing…", comment: "Status under the camera while the photo is being analyzed.")
+    /// اللي ينطقه VoiceOver لما يبدأ التحليل
+    private static let analyzingAnnouncement = String(localized: "Analyzing", comment: "VoiceOver announcement when photo analysis starts.")
+    private static let retryTypeText = String(localized: "Couldn’t recognize the piece. Take the photo again.", comment: "Shown and announced when the clothing type could not be recognized.")
+    private static let retryPhotoText = String(localized: "Couldn’t take the photo. Take it again.", comment: "Shown and announced when the camera failed to take a photo.")
     /// لون محايد للدائرة لما ما ينعرف اللون
     private static let unclearColorHex: UInt = 0xC7C7CC
 
@@ -47,7 +49,7 @@ final class ScanViewModel {
     var statusText: String? {
         switch status {
         case .idle: nil
-        case .analyzing: Self.analyzingText + "…"
+        case .analyzing: Self.analyzingStatus
         case .retry(let message): message
         }
     }
@@ -86,7 +88,7 @@ final class ScanViewModel {
     func capture() async {
         guard canCapture else { return }
         status = .analyzing
-        announce(Self.analyzingText)
+        announce(Self.analyzingAnnouncement)
 
         // لو فشلت الصورة نطلب إعادة التصوير
         guard let data = await camera.capture(), let image = UIImage(data: data) else {
@@ -113,11 +115,13 @@ final class ScanViewModel {
         }
 
         result = ScanResult(
-            type: type.arabicName,
-            colorName: color?.name ?? Self.unclearColor,
+            // نخزن القيم الثابتة، والترجمة في ResultViewModel للعرض بس
+            typeLabel: type.label,
+            colorName: color?.name,
             colorHex: color.map(Self.hex) ?? Self.unclearColorHex,
             pattern: pattern,
-            match: ScanResult.matchUnavailable
+            // nil = اللون المناسب غير متوفر حالياً
+            match: nil
         )
         // الكاميرا توقف في صفحة النتيجة
         stopCamera()

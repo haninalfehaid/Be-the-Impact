@@ -14,7 +14,7 @@ struct ScanView: View {
             if let statusText = viewModel.statusText {
                 Text(statusText)
                     .font(.title3.bold())
-                    .foregroundStyle(Color("AppBlack"))
+                    .foregroundStyle(AppColors.primary)
                     .multilineTextAlignment(.center)
             }
 
@@ -22,8 +22,8 @@ struct ScanView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 24)
-        .background(Color("AppWhite"))
-        .navigationTitle("فحص قطعة")
+        .background(AppColors.background)
+        .navigationTitle(Text("Scan a Piece", comment: "Home card title. Opens the camera to scan one clothing piece."))
         .navigationBarTitleDisplayMode(.inline)
         .task { await viewModel.onAppear() }
         .onDisappear { viewModel.onDisappear() }
@@ -44,7 +44,7 @@ struct ScanView: View {
 
     private var cameraCard: some View {
         ZStack {
-            Color("AppGray")
+            AppColors.gray1
 
             if viewModel.isCameraRunning {
                 ScanCameraPreview(session: viewModel.camera.session)
@@ -54,14 +54,19 @@ struct ScanView: View {
                     Image(systemName: "camera")
                         .font(.largeTitle)
                         .accessibilityHidden(true)
-                    Text(viewModel.isCameraDenied ? "فعّل إذن الكاميرا من الإعدادات" : "ضع القطعة وحدها داخل الإطار")
+                    Text(viewModel.isCameraDenied
+                         ? LocalizedStringResource("Turn on camera access in Settings", comment: "Shown in the camera frame when camera permission is denied.")
+                         : LocalizedStringResource("Place the piece alone inside the frame", comment: "Shown in the camera frame before the camera starts."))
                         .font(.callout)
+                        .multilineTextAlignment(.center)
                 }
-                .foregroundStyle(Color("AppBlack").opacity(0.7))
+                .foregroundStyle(AppColors.primary.opacity(0.7))
             }
 
+            // فوق الصورة الحية: أبيض مع ظل غامق يبان مهما كانت الصورة أو الوضع
             ScanCornerBrackets()
-                .stroke(Color(viewModel.isCameraRunning ? "AppWhite" : "AppBlack"), lineWidth: 4)
+                .stroke(viewModel.isCameraRunning ? AppColors.cameraOverlay : AppColors.primary, lineWidth: 4)
+                .shadow(color: viewModel.isCameraRunning ? AppColors.cameraOverlayShadow : .clear, radius: 2)
                 .padding(24)
                 .accessibilityHidden(true)
         }
@@ -75,8 +80,8 @@ struct ScanView: View {
             Task { await viewModel.capture() }
         } label: {
             ZStack {
-                Circle().strokeBorder(Color("AppBlack"), lineWidth: 4)
-                Circle().fill(Color("AppBlack")).padding(8)
+                Circle().strokeBorder(AppColors.primary, lineWidth: 4)
+                Circle().fill(AppColors.primary).padding(8)
             }
             .frame(width: 80, height: 80)
         }
@@ -84,7 +89,7 @@ struct ScanView: View {
         // يتعطل وقت التحليل عشان ما يصور مرتين
         .disabled(!viewModel.canCapture)
         .opacity(viewModel.canCapture ? 1 : 0.4)
-        .accessibilityLabel("تصوير القطعة")
+        .accessibilityLabel(Text("Photograph the Piece", comment: "VoiceOver label for the shutter button on the single-piece scan screen."))
     }
 }
 
@@ -109,7 +114,22 @@ struct ScanCornerBrackets: Shape {
     }
 }
 
-#Preview {
+#Preview("Light") {
     NavigationStack { ScanView(onHome: {}) }
-        .environment(\.layoutDirection, .rightToLeft)
+        .preferredColorScheme(.light)
+}
+
+#Preview("Dark") {
+    NavigationStack { ScanView(onHome: {}) }
+        .preferredColorScheme(.dark)
+}
+
+#Preview("Arabic") {
+    NavigationStack { ScanView(onHome: {}) }
+        .previewLanguage("ar")
+}
+
+#Preview("English") {
+    NavigationStack { ScanView(onHome: {}) }
+        .previewLanguage("en")
 }
