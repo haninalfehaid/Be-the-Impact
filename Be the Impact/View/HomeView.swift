@@ -47,7 +47,7 @@ struct HomeView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .background(Color.white.ignoresSafeArea())
         .navigationDestination(isPresented: $showScan) {
-            ScanView()
+            ScanView(onHome: { showScan = false })
                 // نظهر الشريط هنا عشان يطلع زر الرجوع
                 .toolbar(.visible, for: .navigationBar)
         }

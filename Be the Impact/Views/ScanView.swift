@@ -1,19 +1,19 @@
 import SwiftUI
-@preconcurrency import AVFoundation
 
 struct ScanView: View {
-    @StateObject private var camera = CameraManager()
-    @State private var isBusy = false                   // هل فيه تحليل شغال؟
-    @State private var resultText = ""                  // النتيجة
-    @State private var speaker = AVSpeechSynthesizer()  // الناطق
+    /// يرجع للرئيسية من صفحة النتيجة
+    let onHome: () -> Void
+
+    @State private var viewModel = ScanViewModel()
 
     var body: some View {
         VStack(spacing: 24) {
             cameraCard
 
-            if !resultText.isEmpty {
-                Text(resultText)
-                    .font(.title2.bold())
+            // حالة التحليل أو طلب إعادة التصوير بس، النتيجة تنعرض في ResultView
+            if let statusText = viewModel.statusText {
+                Text(statusText)
+                    .font(.title3.bold())
                     .foregroundStyle(Color("AppBlack"))
                     .multilineTextAlignment(.center)
             }
@@ -25,38 +25,18 @@ struct ScanView: View {
         .background(Color("AppWhite"))
         .navigationTitle("فحص قطعة")
         .navigationBarTitleDisplayMode(.inline)
-        .task {
-            #if !targetEnvironment(simulator)
-            await camera.start()
-            #endif
+        .task { await viewModel.onAppear() }
+        .onDisappear { viewModel.onDisappear() }
+        .navigationDestination(isPresented: $viewModel.goToResult) {
+            if let result = viewModel.result {
+                ResultView(viewModel: ResultViewModel(result: result), onHome: onHome)
+            }
         }
-        .onDisappear { camera.stop() }
-    }
-
-    // MARK: - الخطوات
-
-    // يجيب الصورة، ثم يحللها، ثم ينطق النتيجة
-    private func analyze(_ getImage: () async -> Data?) async {
-        guard !isBusy else { return }
-        isBusy = true
-        resultText = "جاري التحليل…"
-        if let data = await getImage() {
-            resultText = await PatternClassifier.classify(data)
-        } else {
-            resultText = "ما قدرت آخذ الصورة، حاول مرة ثانية"
-        }
-        isBusy = false
-        say(resultText)
-    }
-
-    private func say(_ text: String) {
-        if UIAccessibility.isVoiceOverRunning {
-            // VoiceOver هو اللي ينطق
-            UIAccessibility.post(notification: .announcement, argument: text)
-        } else {
-            let utterance = AVSpeechUtterance(string: text)
-            utterance.voice = AVSpeechSynthesisVoice(language: "ar-SA")
-            speaker.speak(utterance)
+        // زر "قطعة أخرى" يرجع هنا، فنجهز الكاميرا لتصوير جديد
+        .onChange(of: viewModel.goToResult) { _, isShowing in
+            if !isShowing {
+                Task { await viewModel.prepareForNewScan() }
+            }
         }
     }
 
@@ -66,22 +46,22 @@ struct ScanView: View {
         ZStack {
             Color("AppGray")
 
-            if camera.isRunning {
-                ScanCameraPreview(session: camera.session)
+            if viewModel.isCameraRunning {
+                ScanCameraPreview(session: viewModel.camera.session)
                     .accessibilityHidden(true)
             } else {
                 VStack(spacing: 16) {
                     Image(systemName: "camera")
                         .font(.largeTitle)
                         .accessibilityHidden(true)
-                    Text(camera.isDenied ? "فعّل إذن الكاميرا من الإعدادات" : "ضع القطعة وحدها داخل الإطار")
+                    Text(viewModel.isCameraDenied ? "فعّل إذن الكاميرا من الإعدادات" : "ضع القطعة وحدها داخل الإطار")
                         .font(.callout)
                 }
                 .foregroundStyle(Color("AppBlack").opacity(0.7))
             }
 
             ScanCornerBrackets()
-                .stroke(Color(camera.isRunning ? "AppWhite" : "AppBlack"), lineWidth: 4)
+                .stroke(Color(viewModel.isCameraRunning ? "AppWhite" : "AppBlack"), lineWidth: 4)
                 .padding(24)
                 .accessibilityHidden(true)
         }
@@ -92,7 +72,7 @@ struct ScanView: View {
 
     private var shutterButton: some View {
         Button {
-            Task { await analyze { await camera.capture() } }
+            Task { await viewModel.capture() }
         } label: {
             ZStack {
                 Circle().strokeBorder(Color("AppBlack"), lineWidth: 4)
@@ -101,8 +81,9 @@ struct ScanView: View {
             .frame(width: 80, height: 80)
         }
         .buttonStyle(.plain)
-        .disabled(!camera.isRunning || isBusy)
-        .opacity(camera.isRunning && !isBusy ? 1 : 0.4)
+        // يتعطل وقت التحليل عشان ما يصور مرتين
+        .disabled(!viewModel.canCapture)
+        .opacity(viewModel.canCapture ? 1 : 0.4)
         .accessibilityLabel("تصوير القطعة")
     }
 }
@@ -129,6 +110,6 @@ struct ScanCornerBrackets: Shape {
 }
 
 #Preview {
-    NavigationStack { ScanView() }
+    NavigationStack { ScanView(onHome: {}) }
         .environment(\.layoutDirection, .rightToLeft)
 }

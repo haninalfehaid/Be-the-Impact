@@ -57,6 +57,8 @@ struct ResultView: View {
             .padding()
         }
         .preferredColorScheme(.light)
+        // VoiceOver ينطق النتيجة لما تنفتح الصفحة
+        .task { await viewModel.announceResult() }
     }
 
     private func value(_ text: String) -> some View {

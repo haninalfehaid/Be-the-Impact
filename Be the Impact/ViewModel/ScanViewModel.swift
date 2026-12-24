@@ -1,0 +1,150 @@
+//  ScanViewModel.swift
+//  ViewModel – منطق شاشة فحص القطعة الوحدة: التصوير، التحليل، والانتقال للنتيجة
+
+import SwiftUI
+
+@MainActor
+@Observable
+final class ScanViewModel {
+    /// حالة الشاشة تحت الكاميرا
+    enum Status: Equatable {
+        case idle
+        case analyzing
+        case retry(String)
+    }
+
+    var status: Status = .idle
+    /// النتيجة الحقيقية اللي تنعرض في ResultView
+    private(set) var result: ScanResult?
+    /// لما تصير true ننتقل لصفحة النتيجة
+    var goToResult = false
+
+    /// نسخة من حالة الكاميرا، لأن CameraManager مو @Observable
+    private(set) var isCameraRunning = false
+    private(set) var isCameraDenied = false
+
+    let camera = CameraManager()
+    private let typeClassifier = ClothingClassifierService()
+    private let patternClassifier = PatternClassifier()
+
+    /// عشان ما نشغل الكاميرا مرتين ورا بعض
+    private var isStarting = false
+    /// false لما يطلع المستخدم من الشاشة، عشان ما ننتقل للنتيجة بعدها
+    private var isActive = false
+
+    private static let analyzingText = "جاري التحليل"
+    private static let retryTypeText = "ما قدرت أتعرف على القطعة، صورها مرة ثانية"
+    private static let retryPhotoText = "ما قدرت آخذ الصورة، صورها مرة ثانية"
+    private static let unclearColor = "غير واضح"
+    /// لون محايد للدائرة لما ما ينعرف اللون
+    private static let unclearColorHex: UInt = 0xC7C7CC
+
+    var isAnalyzing: Bool { status == .analyzing }
+
+    /// الزر يتعطل وقت التحليل أو إذا الكاميرا مو شغالة
+    var canCapture: Bool { isCameraRunning && !isAnalyzing }
+
+    var statusText: String? {
+        switch status {
+        case .idle: nil
+        case .analyzing: Self.analyzingText + "…"
+        case .retry(let message): message
+        }
+    }
+
+    // MARK: - الكاميرا
+
+    func onAppear() async {
+        isActive = true
+        await startCamera()
+    }
+
+    func onDisappear() {
+        isActive = false
+        stopCamera()
+    }
+
+    private func startCamera() async {
+        #if !targetEnvironment(simulator)
+        guard !isStarting, !isCameraRunning, !goToResult else { return }
+        isStarting = true
+        await camera.start()
+        isStarting = false
+        isCameraRunning = camera.isRunning
+        isCameraDenied = camera.isDenied
+        #endif
+    }
+
+    private func stopCamera() {
+        camera.stop()
+        isCameraRunning = false
+    }
+
+    // MARK: - التصوير والتحليل
+
+    /// يتنادى لما المستخدم يضغط زر التصوير
+    func capture() async {
+        guard canCapture else { return }
+        status = .analyzing
+        announce(Self.analyzingText)
+
+        // لو فشلت الصورة نطلب إعادة التصوير
+        guard let data = await camera.capture(), let image = UIImage(data: data) else {
+            showRetry(Self.retryPhotoText)
+            return
+        }
+
+        // الثلاث تشتغل مع بعض على نفس الصورة
+        async let typeTask = typeClassifier.classify(image)
+        async let colorTask = GarmentColorAnalyzer.analyze(image)
+        async let patternTask = patternClassifier.classify(data)
+        let (type, color, pattern) = await (typeTask, colorTask, patternTask)
+
+        // لو فشل مودل النوع أو ما عرف القطعة، نبقى في الكاميرا
+        guard let type, type.isReliable else {
+            showRetry(Self.retryTypeText)
+            return
+        }
+
+        // لو طلع المستخدم من الشاشة وقت التحليل ما ننتقل
+        guard isActive else {
+            status = .idle
+            return
+        }
+
+        result = ScanResult(
+            type: type.arabicName,
+            colorName: color?.name ?? Self.unclearColor,
+            colorHex: color.map(Self.hex) ?? Self.unclearColorHex,
+            pattern: pattern,
+            match: ScanResult.matchUnavailable
+        )
+        // الكاميرا توقف في صفحة النتيجة
+        stopCamera()
+        goToResult = true
+    }
+
+    /// يتنادى لما يرجع المستخدم من صفحة النتيجة بزر "قطعة أخرى"
+    func prepareForNewScan() async {
+        result = nil
+        status = .idle
+        guard isActive else { return }
+        await startCamera()
+    }
+
+    private func showRetry(_ message: String) {
+        status = .retry(message)
+        announce(message)
+    }
+
+    /// VoiceOver بس هو اللي ينطق، عشان ما يتكرر الصوت
+    private func announce(_ message: String) {
+        UIAccessibility.post(notification: .announcement, argument: message)
+    }
+
+    /// يحول اللون من 0...1 إلى رقم hex مثل اللي يستخدمه ScanResult
+    private static func hex(_ color: GarmentColorResult) -> UInt {
+        func channel(_ value: Double) -> UInt { UInt((min(max(value, 0), 1) * 255).rounded()) }
+        return channel(color.red) << 16 | channel(color.green) << 8 | channel(color.blue)
+    }
+}

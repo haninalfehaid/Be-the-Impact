@@ -19,4 +19,20 @@ struct ResultViewModel {
                      green: Double((hex >> 8) & 0xFF) / 255,
                      blue: Double(hex & 0xFF) / 255)
     }
+
+    /// اللي ينطقه VoiceOver لما تنفتح الصفحة. ما نذكر اللون المناسب دامه غير متوفر
+    var announcement: String {
+        var text = "نتيجة الفحص: نوع القطعة \(type)، اللون \(colorName)، النقشة \(pattern)"
+        if match != ScanResult.matchUnavailable {
+            text += "، اللون المناسب \(match)"
+        }
+        return text
+    }
+
+    /// ينتظر شوي لين يخلص VoiceOver من إعلان الصفحة الجديدة، ثم ينطق النتيجة
+    func announceResult() async {
+        try? await Task.sleep(for: .seconds(1))
+        guard !Task.isCancelled else { return }
+        UIAccessibility.post(notification: .announcement, argument: announcement)
+    }
 }

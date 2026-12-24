@@ -1,41 +1,50 @@
 import Foundation
 import CoreML
-import Vision
+@preconcurrency import Vision
 
-enum PatternClassifier {
-    // اسم التصنيف في المودل، ومعناه بالعربي
+/// يعرف نقشة القطعة من الصورة باستخدام مودل ClothingPatterns
+final class PatternClassifier {
+    /// اسم التصنيف في المودل، ومعناه بالعربي
     nonisolated static let names = [
-        "striped": "مخطط", "checked": "كاروهات", "dotted": "منقط",
-        "floral": "مورّد", "graphic": "عليه رسمة أو كتابة",
-        "denim": "جينز", "solid": "سادة"
+        "checked": "كاروهات", "denim": "جينز", "dotted": "منقطة",
+        "floral": "مشجرة", "graphic": "فيها رسمة", "solid": "سادة",
+        "striped": "مخططة"
     ]
 
-    nonisolated static func classify(_ data: Data) async -> String {
-        await Task.detached {
-            guard let url = Bundle.main.url(forResource: "ClothingPatterns", withExtension: "mlmodelc") else {
-                return "ملف المودل غير موجود"
-            }
-            do {
-                let config = MLModelConfiguration()
-                #if targetEnvironment(simulator)
-                config.computeUnits = .cpuOnly
-                #endif
+    /// يطلع لو النقشة other أو الثقة ضعيفة أو فشل التحليل
+    nonisolated static let unclear = "غير واضحة"
 
-                // يحمل المودل ويحلل الصورة
-                let model = try VNCoreMLModel(for: MLModel(contentsOf: url, configuration: config))
-                let request = VNCoreMLRequest(model: model)
-                try VNImageRequestHandler(data: data, options: [:]).perform([request])
+    /// أقل ثقة نقبلها للنقشة
+    nonisolated static let minimumConfidence: Float = 0.6
 
-                // أعلى نتيجة، ولازم ثقتها 60% أو أكثر
-                guard let best = (request.results as? [VNClassificationObservation])?.first,
-                      best.confidence >= 0.6,
-                      let name = names[best.identifier] else {
-                    return "ما قدرت أميز النقشة، حاول مرة ثانية"
-                }
-                return name
-            } catch {
-                return "صار خطأ: \(error.localizedDescription)"
-            }
-        }.value
+    /// نحمّل المودل مرة وحدة بس ونعيد استخدامه لكل صورة
+    private let model: VNCoreMLModel?
+
+    init() {
+        let config = MLModelConfiguration()
+        #if targetEnvironment(simulator)
+        config.computeUnits = .cpuOnly
+        #endif
+        model = try? VNCoreMLModel(for: ClothingPatterns(configuration: config).model)
+    }
+
+    /// يرجع اسم النقشة بالعربي، أو "غير واضحة"
+    func classify(_ data: Data) async -> String {
+        guard let model else { return Self.unclear }
+        return await Self.runModel(model, on: data)
+    }
+
+    /// التحليل ثقيل، فـ @concurrent يشغله بعيد عن الواجهة
+    @concurrent
+    nonisolated private static func runModel(_ model: VNCoreMLModel, on data: Data) async -> String {
+        let request = VNCoreMLRequest(model: model)
+        // Data تحتفظ باتجاه الصورة، فـ Vision يقرأه منها
+        let handler = VNImageRequestHandler(data: data, options: [:])
+        guard (try? handler.perform([request])) != nil,
+              let best = (request.results as? [VNClassificationObservation])?.first,
+              best.confidence >= minimumConfidence,
+              let name = names[best.identifier]   // other ما لها اسم، فتطلع غير واضحة
+        else { return unclear }
+        return name
     }
 }
