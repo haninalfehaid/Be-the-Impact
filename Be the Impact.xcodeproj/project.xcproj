@@ -12,6 +12,8 @@
     ],
   },
   "files": [
+    { "path": "ImageColor.swift", "target-membership": [ "Be the Impact/compile-sources" ] },
+    { "path": "Harmony.swift", "target-membership": [ "Be the Impact/compile-sources" ] },
     { "kind": "folder", "path": "Be the Impact", "target-membership": [ "Be the Impact" ] },
     {
       "kind": "group",
