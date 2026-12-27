@@ -1,7 +1,8 @@
 //  CameraService.swift
 //  Services – كل شي يخص الكاميرا: الإذن، التشغيل، والتصوير
 
-import AVFoundation
+// AVCaptureSession مو Sendable رسميًا، لكن أبل توصي بتشغيله على queue خلفي، فنكتم التحذير
+@preconcurrency import AVFoundation
 import UIKit
 
 @MainActor
