@@ -12,7 +12,18 @@ nonisolated enum GarmentColorAnalyzer {
             else { return nil }
             let mask = GarmentIsolation.mask(for: loaded.cgImage,
                                              width: loaded.image.width, height: loaded.image.height)
-            return GarmentColorMeasurement.result(image: loaded.image, detectedMask: mask)
+            guard var result = GarmentColorMeasurement.result(image: loaded.image, detectedMask: mask)
+            else { return nil }
+
+            // The model decides the color. Name, swatch, match and suggestions all follow it.
+            let garment = result.isIsolated ? mask : nil
+            if let answer = ClothingColorModel.analyze(
+                image: loaded.image,
+                mask: garment ?? .centerRect(width: loaded.image.width, height: loaded.image.height,
+                                             fraction: GarmentColorSettings.fallbackCenterFraction)) {
+                result.follow(answer)
+            }
+            return result
         }.value
     }
 }

@@ -2,17 +2,19 @@ import Foundation
 
 nonisolated struct GarmentColorResult: Equatable, Sendable {
     /// Fixed color value. Use `name.localizedName` for display.
-    let name: GarmentColorName
+    var name: GarmentColorName
+    /// False when `name` is only the color model's closest guess.
+    var isNameSure = true
     let secondName: GarmentColorName
     /// CIEDE2000 distance to the first name. Lower is closer.
     let distance: Double
     let isReliable: Bool
     /// False when the garment was not found and the center of the photo was measured instead.
     let isIsolated: Bool
-    /// Measured color, sRGB 0...1.
-    let red: Double
-    let green: Double
-    let blue: Double
+    /// Color for the swatch, the match and the suggestions, sRGB 0...1.
+    var red: Double
+    var green: Double
+    var blue: Double
 }
 
 /// Measures and names the garment color from pixels and a mask.

@@ -167,6 +167,7 @@ final class ScanViewModel {
             // نخزن القيم الثابتة، والترجمة في ResultViewModel للعرض بس
             typeLabel: type.label,
             colorName: color?.name,
+            isColorSure: color?.isNameSure ?? true,
             colorHex: color.map(Self.hex) ?? Self.unclearColorHex,
             pattern: pattern,
             // nil = ما قدرنا نحدد لون القطعة

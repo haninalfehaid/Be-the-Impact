@@ -9,7 +9,9 @@ struct ResultViewModel {
 
     // للعرض بس – القيم الثابتة في result
     var type: String { ClothingClassification.localizedName(for: result.typeLabel) }
-    var colorName: String { result.colorName?.localizedName ?? GarmentColorName.unclearName }
+    var colorName: String { result.colorName?.displayName(isSure: result.isColorSure) ?? GarmentColorName.unclearName }
+    /// نصيحة تطلع تحت اللون لو مو أكيد. nil = اللون أكيد
+    var colorTip: String? { result.isColorSure ? nil : GarmentColorName.betterLightTip }
     var pattern: String { result.pattern.localizedName }
     /// للعرض بس – المنطق يعتمد على result.match == nil مو على النص
     var match: String {
@@ -26,7 +28,13 @@ struct ResultViewModel {
 
     /// اللي ينطقه VoiceOver لما تنفتح الصفحة. ما نذكر اللون المناسب دامه غير متوفر
     /// جملة كاملة لكل حالة، مو كلمات مركبة على بعض
+    /// لو اللون مو أكيد نضيف بعدها نصيحة الإضاءة
     var announcement: String {
+        guard let colorTip else { return resultSentence }
+        return "\(resultSentence). \(colorTip)"
+    }
+
+    private var resultSentence: String {
         if let match = result.match {
             return String(localized: "Scan result: piece type \(type), color \(colorName), pattern \(pattern), matching color \(match)",
                           comment: "VoiceOver announcement on the scan result screen. Variables in order: clothing type, color name, pattern, matching color.")
