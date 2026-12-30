@@ -3,16 +3,17 @@
 
 import Foundation
 
-/// نقشة القطعة. القيم نفس أسماء الفئات في مودل ClothingPatterns بالضبط،
+/// نقشة القطعة. القيم نفس أسماء الفئات في مودل ClothingPatterns لكن بحروف صغيرة،
 /// عشان المنطق (مثل حساب التناسق) يقارن بقيمة ثابتة مو بنص مترجم.
 nonisolated enum ClothingPattern: String, Sendable, CaseIterable {
     case checked, denim, dotted, floral, graphic, solid, striped
     /// other من المودل، أو ثقة ضعيفة، أو فشل التحليل، أو اسم مو معروف
     case unclear
 
-    /// من اسم الفئة اللي يطلعه المودل. أي اسم مو معروف (مثل other) يصير unclear
+    /// من اسم الفئة اللي يطلعه المودل. نحوّله لحروف صغيرة لأن المودل يكتب Denim بحرف كبير.
+    /// أي اسم مو معروف (مثل other) يصير unclear
     init(modelLabel: String) {
-        self = ClothingPattern(rawValue: modelLabel) ?? .unclear
+        self = ClothingPattern(rawValue: modelLabel.lowercased()) ?? .unclear
     }
 
     /// الاسم للعرض وللـ VoiceOver بس، بلغة التطبيق
