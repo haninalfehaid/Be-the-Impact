@@ -120,8 +120,10 @@ final class ScanViewModel {
             colorName: color?.name,
             colorHex: color.map(Self.hex) ?? Self.unclearColorHex,
             pattern: pattern,
-            // nil = اللون المناسب غير متوفر حالياً
-            match: nil
+            // nil = ما قدرنا نحدد لون القطعة
+            match: color.flatMap {
+                ColorMatcher.suggestionText(for: ColorMatcher.Piece(name: $0.name, red: $0.red, green: $0.green, blue: $0.blue))
+            }
         )
         // الكاميرا توقف في صفحة النتيجة
         stopCamera()

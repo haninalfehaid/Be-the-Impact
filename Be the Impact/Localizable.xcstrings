@@ -1458,6 +1458,72 @@
           }
         }
       }
+    },
+    "Good match" : {
+      "comment" : "Match rating for two pieces: second-best level.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تناسق جيد"
+          }
+        }
+      }
+    },
+    "First Piece (%@)" : {
+      "comment" : "Suggestion title for the first piece. The variable is its color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القطعة الأولى (%@)"
+          }
+        }
+      }
+    },
+    "Second Piece (%@)" : {
+      "comment" : "Suggestion title for the second piece. The variable is its color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القطعة الثانية (%@)"
+          }
+        }
+      }
+    },
+    "Swap it for %@ to go with the second piece." : {
+      "comment" : "Suggestion for the first piece. The variable is a list of colors, such as 'White, Beige, or Yellow'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدّلها بلون %@ ليناسب القطعة الثانية."
+          }
+        }
+      }
+    },
+    "Swap it for %@ to go with the first piece." : {
+      "comment" : "Suggestion for the second piece. The variable is a list of colors, such as 'White, Beige, or Yellow'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدّلها بلون %@ ليناسب القطعة الأولى."
+          }
+        }
+      }
+    },
+    "Swap it for a solid piece in %@, because both pieces are patterned." : {
+      "comment" : "Suggestion when both pieces are patterned. The variable is a list of colors, such as 'White, Beige, or Yellow'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدّلها بقطعة سادة بلون %@، لأن القطعتين منقّشتان."
+          }
+        }
+      }
     }
   },
   "version" : "1.3"
