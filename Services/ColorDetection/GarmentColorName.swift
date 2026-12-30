@@ -15,7 +15,7 @@ nonisolated enum GarmentColorName: String, Sendable, CaseIterable {
     // Greens
     case lightGreen, mint, green, darkGreen, olive, turquoise
     // Blues
-    case skyBlue, lightBlue, denimBlue, mediumBlue, royalBlue, darkBlue, navy
+    case blue, skyBlue, lightBlue, denimBlue, mediumBlue, royalBlue, darkBlue, navy
     // Purples
     case lilac, mauve, purple
 
@@ -24,6 +24,19 @@ nonisolated enum GarmentColorName: String, Sendable, CaseIterable {
     static var unclearName: String {
         String(localized: "color.unclear", defaultValue: "Unclear",
                comment: "Shown as the color when it could not be recognized. Masculine in Arabic (refers to the color).")
+    }
+
+    /// Shown and spoken with the closest color when the color model was not sure.
+    static var betterLightTip: String {
+        String(localized: "Take the photo in better light.",
+               comment: "Tip shown and spoken after the color when the app is not sure about it.")
+    }
+
+    /// The name to show, with "Probably" when the color model was not sure.
+    func displayName(isSure: Bool) -> String {
+        guard !isSure else { return localizedName }
+        return String(localized: "Probably \(localizedName)",
+                      comment: "Shown and spoken when the app is not sure about the color. The variable is the color name.")
     }
 
     /// The name in the app language, for display and VoiceOver only.
@@ -62,6 +75,7 @@ nonisolated enum GarmentColorName: String, Sendable, CaseIterable {
         case .darkGreen:   String(localized: "Dark green", comment: "Color name.")
         case .olive:       String(localized: "Olive", comment: "Color name.")
         case .turquoise:   String(localized: "Turquoise", comment: "Color name.")
+        case .blue:        String(localized: "Blue", comment: "Color name.")
         case .skyBlue:     String(localized: "Sky blue", comment: "Color name.")
         case .lightBlue:   String(localized: "Light blue", comment: "Color name.")
         case .denimBlue:   String(localized: "Denim blue", comment: "Color name.")

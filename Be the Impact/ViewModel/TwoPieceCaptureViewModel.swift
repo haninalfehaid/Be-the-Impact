@@ -194,6 +194,7 @@ final class TwoPieceCaptureViewModel {
             image: image,
             // قيمة ثابتة، nil = غير واضح
             colorName: garmentColor?.name,
+            isColorSure: garmentColor?.isNameSure ?? true,
             color: garmentColor.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) } ?? AppColors.gray2,
             pattern: pattern,
             classification: classification
