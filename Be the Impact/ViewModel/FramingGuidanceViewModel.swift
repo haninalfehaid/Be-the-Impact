@@ -22,12 +22,13 @@ final class FramingGuidanceViewModel {
     private(set) var readyFeedbackTrigger = 0
 
     /// هل التوجيه متاح على هذا الجهاز (المحاكي ما فيه كاميرا)
-    var isAvailable: Bool { camera?.isFrameAnalysisAvailable == true }
+    private(set) var isAvailable = false
 
     @ObservationIgnored private static let enabledKey = "framingGuidanceEnabled"
     @ObservationIgnored private let tilt = TiltMonitor()
     @ObservationIgnored private let speaker = GuidanceSpeaker()
-    @ObservationIgnored private weak var camera: CameraService?
+    /// إطارات الكاميرا (من CameraService أو CameraManager)
+    @ObservationIgnored private weak var frames: VideoFrameFeed?
 
     // حالة التشغيل
     @ObservationIgnored private var isStarted = false
@@ -47,8 +48,9 @@ final class FramingGuidanceViewModel {
     // MARK: - التحكم
 
     /// يبدأ لما تفتح الشاشة (بعد تشغيل الكاميرا)
-    func start(camera: CameraService) {
-        self.camera = camera
+    func start(frames: VideoFrameFeed) {
+        self.frames = frames
+        isAvailable = frames.isAvailable
         isStarted = true
         isPaused = false
         updateRunning()
@@ -69,7 +71,7 @@ final class FramingGuidanceViewModel {
     /// يرجع بعد التصوير، مع سكوت قصير عشان يُسمع إعلان النتيجة
     func resume() {
         isPaused = false
-        quietUntil = .now + .seconds(FramingThresholds.repeatInterval)
+        quietUntil = .now + .seconds(FramingThresholds.resumeQuietPeriod)
         updateRunning()
     }
 
@@ -84,9 +86,9 @@ final class FramingGuidanceViewModel {
 
         if shouldRun {
             tilt.start()
-            camera?.setFrameHandler(Self.makeFrameHandler(for: self, generation: generation))
+            frames?.setFrameHandler(Self.makeFrameHandler(for: self, generation: generation))
         } else {
-            camera?.setFrameHandler(nil)
+            frames?.setFrameHandler(nil)
             tilt.stop()
             speaker.stop()
             quietUntil = nil

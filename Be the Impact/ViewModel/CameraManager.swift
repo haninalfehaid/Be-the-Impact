@@ -10,6 +10,7 @@ final class CameraManager: NSObject, ObservableObject {
     private let queue = DispatchQueue(label: "camera.queue") // مسار خلفي
     private var waiting: CheckedContinuation<Data?, Never>? // اللي ينتظر الصورة
     private(set) var hasFlash = false                      // هل العدسة الخلفية فيها فلاش؟
+    let frameFeed = VideoFrameFeed()                       // إطارات التوجيه الصوتي (ما تأثر على التصوير)
 
     func start() async {
         // يطلب الإذن
@@ -33,6 +34,8 @@ final class CameraManager: NSObject, ObservableObject {
                connection.isVideoRotationAngleSupported(90) {
                 connection.videoRotationAngle = 90
             }
+            // إطارات التوجيه الصوتي. لو فشلت، التصوير يكمل طبيعي بدون توجيه
+            frameFeed.attach(to: session)
             session.commitConfiguration()
             hasFlash = device.hasFlash
         }

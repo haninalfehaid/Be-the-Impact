@@ -27,6 +27,9 @@ final class CameraService: NSObject {
     private let photoOutput = AVCapturePhotoOutput()
     private let sessionQueue = DispatchQueue(label: "camera.session.queue")
 
+    /// إطارات الفيديو للتوجيه الصوتي (ما تأثر على التصوير)
+    @ObservationIgnored let frameFeed = VideoFrameFeed()
+
     @ObservationIgnored private var isConfigured = false
     @ObservationIgnored private var photoContinuation: CheckedContinuation<UIImage?, Never>?
 
@@ -98,6 +101,8 @@ final class CameraService: NSObject {
         session.sessionPreset = .photo
         if session.canAddInput(input) { session.addInput(input) }
         if session.canAddOutput(photoOutput) { session.addOutput(photoOutput) }
+        // إطارات التوجيه الصوتي. لو فشلت، التصوير يكمل طبيعي بدون توجيه
+        frameFeed.attach(to: session)
         session.commitConfiguration()
         hasFlash = device.hasFlash
         isConfigured = true

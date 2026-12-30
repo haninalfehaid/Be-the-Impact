@@ -19,6 +19,8 @@ final class TwoPieceCaptureViewModel {
     var retryMessage: String?
 
     let camera = CameraService()
+    /// التوجيه الصوتي لضبط الجوال قبل التصوير (ما يمنع التصوير أبدًا)
+    let guidance = FramingGuidanceViewModel()
     private let classifier = ClothingClassifierService()
     /// نفس مصنف النقشات اللي تستخدمه شاشة القطعة الوحدة
     private let patternClassifier = PatternClassifier()
@@ -96,9 +98,11 @@ final class TwoPieceCaptureViewModel {
     // MARK: - دورة حياة الشاشة
     func onAppear() async {
         await camera.start()
+        guidance.start(frames: camera.frameFeed)
     }
 
     func onDisappear() {
+        guidance.stop()
         camera.stop()
     }
 
@@ -108,7 +112,12 @@ final class TwoPieceCaptureViewModel {
         guard canCapture else { return }
         // الزر يتعطل طول التحليل، ويرجع يشتغل بعده حتى لو فشل
         isCapturing = true
-        defer { isCapturing = false }
+        // التوجيه يسكت طول التصوير والتحليل، ويرجع بعده (إلا لو انتقلنا لشاشة النتيجة)
+        guidance.pause()
+        defer {
+            isCapturing = false
+            if !goToResult { guidance.resume() }
+        }
 
         // إعادة التصوير: نمسح القطعة الحالية بس (نوعها ونقشتها)، والثانية ما تمس الأولى
         clearCurrentPiece()
