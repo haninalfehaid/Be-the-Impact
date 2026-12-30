@@ -26,6 +26,8 @@ final class ScanViewModel {
     private(set) var isFlashAvailable = false
 
     let camera = CameraManager()
+    /// التوجيه الصوتي لضبط الجوال قبل التصوير (ما يمنع التصوير أبدًا)
+    let guidance = FramingGuidanceViewModel()
     private let typeClassifier = ClothingClassifierService()
     private let patternClassifier = PatternClassifier()
 
@@ -113,10 +115,15 @@ final class ScanViewModel {
         isCameraRunning = camera.isRunning
         isCameraDenied = camera.isDenied
         isFlashAvailable = camera.hasFlash
+        // التوجيه يبدأ بس لو الكاميرا اشتغلت، ولو ما اشتغل الشاشة تكمل عادي
+        if isCameraRunning, isActive, !goToResult {
+            guidance.start(frames: camera.frameFeed)
+        }
         #endif
     }
 
     private func stopCamera() {
+        guidance.stop()
         camera.stop()
         isCameraRunning = false
     }
@@ -126,6 +133,9 @@ final class ScanViewModel {
     /// يتنادى لما المستخدم يضغط زر التصوير
     func capture() async {
         guard canCapture else { return }
+        // التوجيه يسكت طول التصوير والتحليل. لو نجح التصوير يتوقف مع الكاميرا قبل النتيجة،
+        // ولو فشل يرجع في showRetry بعد ما تنقال رسالة إعادة التصوير
+        guidance.pause()
         status = .analyzing
         announce(Self.analyzingAnnouncement)
 
@@ -159,8 +169,10 @@ final class ScanViewModel {
             colorName: color?.name,
             colorHex: color.map(Self.hex) ?? Self.unclearColorHex,
             pattern: pattern,
-            // nil = اللون المناسب غير متوفر حالياً
-            match: nil
+            // nil = ما قدرنا نحدد لون القطعة
+            match: color.flatMap {
+                ColorMatcher.suggestionText(for: ColorMatcher.Piece(name: $0.name, red: $0.red, green: $0.green, blue: $0.blue))
+            }
         )
         // الكاميرا توقف في صفحة النتيجة
         stopCamera()
@@ -178,6 +190,8 @@ final class ScanViewModel {
     private func showRetry(_ message: String) {
         status = .retry(message)
         announce(message)
+        // يرجع التوجيه مع سكوت قصير عشان ما يقاطع الرسالة
+        guidance.resume()
     }
 
     /// VoiceOver بس هو اللي ينطق، عشان ما يتكرر الصوت

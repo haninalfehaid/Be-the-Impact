@@ -24,6 +24,11 @@ struct TwoPieceCaptureView: View {
                     }
                     Spacer()
 
+                    // زر تشغيل وإيقاف التوجيه الصوتي، يطلع بس لو التوجيه متاح على الجهاز
+                    if viewModel.guidance.isAvailable {
+                        FramingGuidanceToggle(guidance: viewModel.guidance)
+                    }
+
                     // زر الفلاش يطلع بس لو الجهاز فيه فلاش
                     if viewModel.isFlashAvailable {
                         Button {
@@ -75,6 +80,8 @@ struct TwoPieceCaptureView: View {
                 permissionDenied: viewModel.camera.permissionDenied
             )
             .frame(maxHeight: .infinity)
+            // التوجيه مكتوب بخط كبير فوق الكاميرا، مع اهتزاز خفيف لما يصير الوضع مناسب
+            .framingGuidanceOverlay(viewModel.guidance)
 
             CaptureButton(label: viewModel.currentStep.title) {
                 Task { await viewModel.capturePhoto() }

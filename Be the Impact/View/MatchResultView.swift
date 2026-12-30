@@ -40,7 +40,7 @@ struct MatchResultPage: View {
     var onNewPieces: () -> Void = {}
 
     var body: some View {
-        if result.match == .great {
+        if result.match == .great || result.match == .good {
             HighMatchView(result: result, onNewPieces: onNewPieces)
         } else {
             LowMatchView(result: result, onNewPieces: onNewPieces)

@@ -576,6 +576,17 @@
         }
       }
     },
+    "Great, take the photo now" : {
+      "comment" : "Spoken camera guidance when the piece is well framed and the photo can be taken.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ممتاز، صوّر الآن"
+          }
+        }
+      }
+    },
     "Green" : {
       "comment" : "Color name.",
       "localizations" : {
@@ -616,6 +627,28 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "تناسق عالي"
+          }
+        }
+      }
+    },
+    "Hold the phone level over the piece" : {
+      "comment" : "Spoken camera guidance when the phone held flat over the piece is tilted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "اجعل الجوال مستويًا فوق القطعة"
+          }
+        }
+      }
+    },
+    "Hold the phone straight up" : {
+      "comment" : "Spoken camera guidance when the upright phone is tilted.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أمسك الجوال بشكل مستقيم"
           }
         }
       }
@@ -774,6 +807,17 @@
         }
       }
     },
+    "Lower the phone" : {
+      "comment" : "Spoken camera guidance while holding the phone upright: move the phone down.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نزّل الجوال"
+          }
+        }
+      }
+    },
     "Match Rating" : {
       "comment" : "Label above the match rating, such as 'Excellent match'.",
       "localizations" : {
@@ -862,6 +906,72 @@
         }
       }
     },
+    "Move the phone away from the piece" : {
+      "comment" : "Spoken camera guidance when the clothing piece fills too much of the frame.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "أبعد الجوال عن القطعة"
+          }
+        }
+      }
+    },
+    "Move the phone backward" : {
+      "comment" : "Spoken camera guidance while holding the phone flat over the piece: move toward the bottom of the phone.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حرّك الجوال للخلف"
+          }
+        }
+      }
+    },
+    "Move the phone closer to the piece" : {
+      "comment" : "Spoken camera guidance when the clothing piece looks too small.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "قرّب الجوال من القطعة"
+          }
+        }
+      }
+    },
+    "Move the phone forward" : {
+      "comment" : "Spoken camera guidance while holding the phone flat over the piece: move toward the top of the phone.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حرّك الجوال للأمام"
+          }
+        }
+      }
+    },
+    "Move the phone left" : {
+      "comment" : "Spoken camera guidance: move the phone to the left.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حرّك الجوال لليسار"
+          }
+        }
+      }
+    },
+    "Move the phone right" : {
+      "comment" : "Spoken camera guidance: move the phone to the right.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "حرّك الجوال لليمين"
+          }
+        }
+      }
+    },
     "Mustard" : {
       "comment" : "Color name.",
       "localizations" : {
@@ -880,6 +990,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "كحلي"
+          }
+        }
+      }
+    },
+    "No piece in view. Point the camera at the piece." : {
+      "comment" : "Spoken camera guidance when no clothing piece is detected.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "لا توجد قطعة أمام الكاميرا، وجّه الكاميرا نحو القطعة"
           }
         }
       }
@@ -1166,6 +1287,17 @@
         }
       }
     },
+    "Raise the phone" : {
+      "comment" : "Spoken camera guidance while holding the phone upright: move the phone up.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ارفع الجوال"
+          }
+        }
+      }
+    },
     "Red" : {
       "comment" : "Color name.",
       "localizations" : {
@@ -1354,6 +1486,17 @@
         }
       }
     },
+    "Speaks tips to help you frame the piece before taking the photo" : {
+      "comment" : "VoiceOver hint for the voice guidance toggle on the camera screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "ينطق إرشادات تساعدك على ضبط القطعة في الإطار قبل التصوير"
+          }
+        }
+      }
+    },
     "Step %lld of %lld" : {
       "comment" : "Two-piece capture progress. The first variable is the current step; the second is the total number of steps.",
       "localizations" : {
@@ -1426,6 +1569,17 @@
         }
       }
     },
+    "The light is too low. Turn on a light or move to a brighter place." : {
+      "comment" : "Spoken camera guidance when the scene is too dark.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الإضاءة ضعيفة، شغّل النور أو انتقل إلى مكان أكثر إضاءة"
+          }
+        }
+      }
+    },
     "The result is an estimate and is affected by lighting." : {
       "comment" : "Disclaimer under the scan result.",
       "localizations" : {
@@ -1492,6 +1646,17 @@
         }
       }
     },
+    "Voice Guidance" : {
+      "comment" : "VoiceOver label for the button that turns spoken camera framing guidance on or off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "التوجيه الصوتي"
+          }
+        }
+      }
+    },
     "White" : {
       "comment" : "Color name.",
       "localizations" : {
@@ -1521,6 +1686,72 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "يمكنك أيضًا التصوير بزر الصوت"
+          }
+        }
+      }
+    },
+    "Good match" : {
+      "comment" : "Match rating for two pieces: second-best level.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تناسق جيد"
+          }
+        }
+      }
+    },
+    "First Piece (%@)" : {
+      "comment" : "Suggestion title for the first piece. The variable is its color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القطعة الأولى (%@)"
+          }
+        }
+      }
+    },
+    "Second Piece (%@)" : {
+      "comment" : "Suggestion title for the second piece. The variable is its color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "القطعة الثانية (%@)"
+          }
+        }
+      }
+    },
+    "Swap it for %@ to go with the second piece." : {
+      "comment" : "Suggestion for the first piece. The variable is a list of colors, such as 'White, Beige, or Yellow'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدّلها بلون %@ ليناسب القطعة الثانية."
+          }
+        }
+      }
+    },
+    "Swap it for %@ to go with the first piece." : {
+      "comment" : "Suggestion for the second piece. The variable is a list of colors, such as 'White, Beige, or Yellow'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدّلها بلون %@ ليناسب القطعة الأولى."
+          }
+        }
+      }
+    },
+    "Swap it for a solid piece in %@, because both pieces are patterned." : {
+      "comment" : "Suggestion when both pieces are patterned. The variable is a list of colors, such as 'White, Beige, or Yellow'.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "بدّلها بقطعة سادة بلون %@، لأن القطعتين منقّشتان."
           }
         }
       }

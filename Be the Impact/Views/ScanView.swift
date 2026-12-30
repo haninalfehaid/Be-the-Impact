@@ -10,6 +10,8 @@ struct ScanView: View {
     var body: some View {
         VStack(spacing: 24) {
             cameraCard
+                // التوجيه مكتوب بخط كبير فوق الكاميرا، مع اهتزاز خفيف لما يصير الوضع مناسب
+                .framingGuidanceOverlay(viewModel.guidance)
 
             // حالة التحليل أو طلب إعادة التصوير بس، النتيجة تنعرض في ResultView
             if let statusText = viewModel.statusText {
@@ -27,6 +29,13 @@ struct ScanView: View {
         .navigationTitle(Text("Scan a Piece", comment: "Home card title. Opens the camera to scan one clothing piece."))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
+            // زر تشغيل وإيقاف التوجيه الصوتي، بجانب الفلاش مثل شاشة القطعتين
+            if viewModel.guidance.isAvailable {
+                ToolbarItem(placement: .topBarTrailing) {
+                    FramingGuidanceToggle(guidance: viewModel.guidance)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
             // زر الفلاش يطلع بس لو الجهاز فيه فلاش، بنفس شكل شاشة القطعتين
             if viewModel.isFlashAvailable {
                 ToolbarItem(placement: .topBarTrailing) {
