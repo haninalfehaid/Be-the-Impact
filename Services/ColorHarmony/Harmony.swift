@@ -57,7 +57,15 @@ func harmonyScore(_ a: LabColor, _ b: LabColor) -> Double {
 
 /// تحويل الرقم لوصف. الحدود 0.8 و 0.2 بداية وتحتاج تعديل بعد التجربة
 enum Match {
-    case great, ok, weak
+    case great, good, ok, weak
+
+    /// من نقاط ColorMatcher (0...100)، وهذا المستخدم في التطبيق
+    init(points: Double) {
+        if points >= 80 { self = .great }
+        else if points >= 65 { self = .good }
+        else if points >= 50 { self = .ok }
+        else { self = .weak }
+    }
 
     init(score: Double) {
         if score >= 0.8 { self = .great }
@@ -68,6 +76,7 @@ enum Match {
     var title: String {
         switch self {
         case .great: return String(localized: "Excellent match", comment: "Match rating for two pieces: best level.")
+        case .good:  return String(localized: "Good match", comment: "Match rating for two pieces: second-best level.")
         case .ok:    return String(localized: "Acceptable match", comment: "Match rating for two pieces: middle level.")
         case .weak:  return String(localized: "Poor match", comment: "Match rating for two pieces: lowest level.")
         }

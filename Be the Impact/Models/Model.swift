@@ -7,6 +7,6 @@ struct ScanResult {
     let colorName: GarmentColorName?
     let colorHex: UInt
     let pattern: ClothingPattern
-    /// اللون المناسب. nil = غير متوفر (مؤقت لين يجهز منطق اللون المناسب)
+    /// اللون المناسب. nil = ما قدرنا نحدد لون القطعة
     let match: String?
 }
