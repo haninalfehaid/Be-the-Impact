@@ -40,4 +40,6 @@ nonisolated enum FramingThresholds {
     static let stableDuration: TimeInterval = 1.0
     /// ما نكرر نفس التوجيه قبل هذي المدة
     static let repeatInterval: TimeInterval = 3.0
+    /// بعد التصوير نسكت هذي المدة عشان يُسمع إعلان نتيجة التصوير كامل
+    static let resumeQuietPeriod: TimeInterval = 3.0
 }
