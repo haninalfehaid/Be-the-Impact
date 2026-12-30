@@ -22,6 +22,8 @@ final class ScanViewModel {
     /// نسخة من حالة الكاميرا، لأن CameraManager مو @Observable
     private(set) var isCameraRunning = false
     private(set) var isCameraDenied = false
+    /// زر الفلاش يختفي لو الجهاز ما فيه فلاش
+    private(set) var isFlashAvailable = false
 
     let camera = CameraManager()
     private let typeClassifier = ClothingClassifierService()
@@ -46,12 +48,48 @@ final class ScanViewModel {
     /// الزر يتعطل وقت التحليل أو إذا الكاميرا مو شغالة
     var canCapture: Bool { isCameraRunning && !isAnalyzing }
 
+    /// أزرار الصوت تصوّر بس والكاميرا شغالة وما فيه نتيجة معروضة،
+    /// وإلا ترجع لوظيفتها العادية (رفع وخفض الصوت)
+    var isHardwareCaptureEnabled: Bool { isCameraRunning && !goToResult }
+
     var statusText: String? {
         switch status {
         case .idle: nil
         case .analyzing: Self.analyzingStatus
         case .retry(let message): message
         }
+    }
+
+    // MARK: - الفلاش
+    /// وضع الفلاش، الافتراضي تلقائي
+    var flashMode: CameraFlashMode = .auto
+
+    /// أيقونة SF Symbol لكل وضع
+    var flashSymbolName: String {
+        switch flashMode {
+        case .auto: "bolt.badge.automatic.fill"
+        case .on:   "bolt.fill"
+        case .off:  "bolt.slash.fill"
+        }
+    }
+
+    /// القيمة اللي يقرأها VoiceOver للزر (نفس مفاتيح الترجمة في شاشة القطعتين)
+    var flashModeText: String {
+        switch flashMode {
+        case .auto: String(localized: "Auto", comment: "VoiceOver value of the flash button when the flash mode is automatic.")
+        case .on:   String(localized: "On", comment: "VoiceOver value of the flash button when the flash is always on.")
+        case .off:  String(localized: "Off", comment: "VoiceOver value of the flash button when the flash is off.")
+        }
+    }
+
+    /// يبدّل الوضع: تلقائي ← مفعّل ← مغلق ← تلقائي، ويقرأ الوضع الجديد
+    func cycleFlashMode() {
+        switch flashMode {
+        case .auto: flashMode = .on
+        case .on:   flashMode = .off
+        case .off:  flashMode = .auto
+        }
+        announce(flashModeText)
     }
 
     // MARK: - الكاميرا
@@ -74,6 +112,7 @@ final class ScanViewModel {
         isStarting = false
         isCameraRunning = camera.isRunning
         isCameraDenied = camera.isDenied
+        isFlashAvailable = camera.hasFlash
         #endif
     }
 
@@ -91,7 +130,7 @@ final class ScanViewModel {
         announce(Self.analyzingAnnouncement)
 
         // لو فشلت الصورة نطلب إعادة التصوير
-        guard let data = await camera.capture(), let image = UIImage(data: data) else {
+        guard let data = await camera.capture(flashMode: flashMode), let image = UIImage(data: data) else {
             showRetry(Self.retryPhotoText)
             return
         }

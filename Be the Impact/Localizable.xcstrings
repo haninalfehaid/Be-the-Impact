@@ -35,6 +35,17 @@
         }
       }
     },
+    "Acceptable match" : {
+      "comment" : "Match rating for two pieces: middle level.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تناسق مقبول"
+          }
+        }
+      }
+    },
     "Analyzing" : {
       "comment" : "VoiceOver announcement when photo analysis starts.",
       "localizations" : {
@@ -64,6 +75,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "قطعة أخرى"
+          }
+        }
+      }
+    },
+    "Auto" : {
+      "comment" : "VoiceOver value of the flash button when the flash mode is automatic.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "تلقائي"
           }
         }
       }
@@ -200,6 +222,17 @@
         }
       }
     },
+    "Changes the flash mode" : {
+      "comment" : "VoiceOver hint for the flash button. Tapping it cycles between auto, on, and off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "يغيِّر وضع الفلاش"
+          }
+        }
+      }
+    },
     "Charcoal" : {
       "comment" : "Color name.",
       "localizations" : {
@@ -297,6 +330,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "مرجاني"
+          }
+        }
+      }
+    },
+    "Couldn’t identify the colors. Take the photos again." : {
+      "comment" : "Shown instead of the match rating when the color of a piece could not be identified.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ما قدرنا نحدد الألوان، صوّر مرة ثانية"
           }
         }
       }
@@ -473,6 +517,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "تم تصوير القطعة الأولى: %@. صوّر القطعة الثانية"
+          }
+        }
+      }
+    },
+    "Flash" : {
+      "comment" : "VoiceOver label for the flash mode button on the camera screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "الفلاش"
           }
         }
       }
@@ -719,17 +774,6 @@
         }
       }
     },
-    "Match Result" : {
-      "comment" : "Title of the two-piece match result screen.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "machine_translated",
-            "value" : "نتيجة التناسق"
-          }
-        }
-      }
-    },
     "Match Rating" : {
       "comment" : "Label above the match rating, such as 'Excellent match'.",
       "localizations" : {
@@ -748,6 +792,17 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مستوى التناسق واقتراح لكل قطعة"
+          }
+        }
+      }
+    },
+    "Match Result" : {
+      "comment" : "Title of the two-piece match result screen.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "نتيجة التناسق"
           }
         }
       }
@@ -840,6 +895,17 @@
         }
       }
     },
+    "Off" : {
+      "comment" : "VoiceOver value of the flash button when the flash is off.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مغلق"
+          }
+        }
+      }
+    },
     "Off-white" : {
       "comment" : "Color name.",
       "localizations" : {
@@ -858,6 +924,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "زيتي"
+          }
+        }
+      }
+    },
+    "On" : {
+      "comment" : "VoiceOver value of the flash button when the flash is always on.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "machine_translated",
+            "value" : "مفعّل"
           }
         }
       }
@@ -1437,24 +1514,13 @@
         }
       }
     },
-    "Acceptable match" : {
-      "comment" : "Match rating for two pieces: middle level.",
+    "You can also take the photo with a volume button" : {
+      "comment" : "VoiceOver hint for the shutter button. Pressing the side volume up or down button also takes the photo.",
       "localizations" : {
         "ar" : {
           "stringUnit" : {
-            "state" : "translated",
-            "value" : "تناسق مقبول"
-          }
-        }
-      }
-    },
-    "Couldn’t identify the colors. Take the photos again." : {
-      "comment" : "Shown instead of the match rating when the color of a piece could not be identified.",
-      "localizations" : {
-        "ar" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "ما قدرنا نحدد الألوان، صوّر مرة ثانية"
+            "state" : "machine_translated",
+            "value" : "يمكنك أيضًا التصوير بزر الصوت"
           }
         }
       }
