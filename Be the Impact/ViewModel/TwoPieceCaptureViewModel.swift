@@ -19,6 +19,8 @@ final class TwoPieceCaptureViewModel {
     var retryMessage: String?
 
     let camera = CameraService()
+    /// التوجيه الصوتي لضبط الجوال قبل التصوير (ما يمنع التصوير أبدًا)
+    let guidance = FramingGuidanceViewModel()
     private let classifier = ClothingClassifierService()
     /// نفس مصنف النقشات اللي تستخدمه شاشة القطعة الوحدة
     private let patternClassifier = PatternClassifier()
@@ -29,6 +31,45 @@ final class TwoPieceCaptureViewModel {
     /// زر التصوير يتعطل لو المستخدم رفض إذن الكاميرا
     var canCapture: Bool { !isCapturing && !camera.permissionDenied }
 
+    /// أزرار الصوت تصوّر بس والكاميرا شغالة وما فيه نتيجة معروضة،
+    /// وإلا ترجع لوظيفتها العادية (رفع وخفض الصوت)
+    var isHardwareCaptureEnabled: Bool { camera.isRunning && !goToResult }
+
+    // MARK: - الفلاش
+    /// وضع الفلاش. ما ينمسح بين القطعة الأولى والثانية
+    var flashMode: CameraFlashMode = .auto
+
+    /// زر الفلاش يختفي لو الجهاز ما فيه فلاش
+    var isFlashAvailable: Bool { camera.hasFlash }
+
+    /// أيقونة SF Symbol لكل وضع
+    var flashSymbolName: String {
+        switch flashMode {
+        case .auto: "bolt.badge.automatic.fill"
+        case .on:   "bolt.fill"
+        case .off:  "bolt.slash.fill"
+        }
+    }
+
+    /// القيمة اللي يقرأها VoiceOver للزر
+    var flashModeText: String {
+        switch flashMode {
+        case .auto: String(localized: "Auto", comment: "VoiceOver value of the flash button when the flash mode is automatic.")
+        case .on:   String(localized: "On", comment: "VoiceOver value of the flash button when the flash is always on.")
+        case .off:  String(localized: "Off", comment: "VoiceOver value of the flash button when the flash is off.")
+        }
+    }
+
+    /// يبدّل الوضع: تلقائي ← مفعّل ← مغلق ← تلقائي، ويقرأ الوضع الجديد
+    func cycleFlashMode() {
+        switch flashMode {
+        case .auto: flashMode = .on
+        case .on:   flashMode = .off
+        case .off:  flashMode = .auto
+        }
+        announce(flashModeText)
+    }
+
     /// بيانات شاشة نتيجة التناسق، من القطعتين اللي تصوروا
     var matchResult: MatchResult? {
         guard let firstPiece, let secondPiece else { return nil }
@@ -36,30 +77,74 @@ final class TwoPieceCaptureViewModel {
             first: MatchPiece(title: CaptureStep.first.placeholder, color: firstPiece.color, details: firstPiece.summary),
             second: MatchPiece(title: CaptureStep.second.placeholder, color: secondPiece.color, details: secondPiece.summary),
             match: Self.match(firstPiece, secondPiece),
-            // TODO: الاقتراحات فاضية لين يجهز منطقها
-            suggestions: []
+            suggestions: Self.suggestions(firstPiece, secondPiece)
         )
     }
 
-    /// تناسق لوني القطعتين بمعادلة Harmony.swift. ترجع nil لو لون وحدة منهم غير واضح
+    /// تناسق القطعتين (اللون والنقشة) من ColorMatcher. ترجع nil لو لون وحدة منهم غير واضح
     private static func match(_ first: ClothingPiece, _ second: ClothingPiece) -> Match? {
-        guard let a = labColor(of: first), let b = labColor(of: second) else { return nil }
-        return Match(score: harmonyScore(a, b))
+        guard let a = matcherPiece(first), let b = matcherPiece(second) else { return nil }
+        return ColorMatcher.match(a, first.pattern, b, second.pattern)
     }
 
-    private static func labColor(of piece: ClothingPiece) -> LabColor? {
-        guard piece.colorName != nil else { return nil }
+    /// اقتراح لكل قطعة، بس لو التناسق مقبول أو ضعيف
+    private static func suggestions(_ first: ClothingPiece, _ second: ClothingPiece) -> [Suggestion] {
+        guard let a = matcherPiece(first), let b = matcherPiece(second) else { return [] }
+        let match = ColorMatcher.match(a, first.pattern, b, second.pattern)
+        guard match == .ok || match == .weak else { return [] }
+
+        let bothPatterned = ColorMatcher.areBothPatterned(first.pattern, second.pattern)
+        // بديل القطعة الأولى لازم يناسب الثانية، والعكس
+        let pairs = [
+            (step: CaptureStep.first, piece: a, other: b),
+            (step: CaptureStep.second, piece: b, other: a),
+        ]
+        return pairs.compactMap { pair in
+            guard let colors = ColorMatcher.suggestionText(for: pair.other, excluding: pair.piece.name) else { return nil }
+            return Suggestion(
+                title: suggestionTitle(pair.step, color: pair.piece.name.localizedName),
+                text: suggestionText(pair.step, colors: colors, bothPatterned: bothPatterned)
+            )
+        }
+    }
+
+    private static func suggestionTitle(_ step: CaptureStep, color: String) -> String {
+        switch step {
+        case .first:  return String(localized: "First Piece (\(color))", comment: "Suggestion title for the first piece. The variable is its color name.")
+        case .second: return String(localized: "Second Piece (\(color))", comment: "Suggestion title for the second piece. The variable is its color name.")
+        }
+    }
+
+    /// جملة كاملة لكل حالة، مو كلمات مركبة على بعض
+    private static func suggestionText(_ step: CaptureStep, colors: String, bothPatterned: Bool) -> String {
+        if bothPatterned {
+            return String(localized: "Swap it for a solid piece in \(colors), because both pieces are patterned.",
+                          comment: "Suggestion when both pieces are patterned. The variable is a list of colors, such as 'White, Beige, or Yellow'.")
+        }
+        switch step {
+        case .first:
+            return String(localized: "Swap it for \(colors) to go with the second piece.",
+                          comment: "Suggestion for the first piece. The variable is a list of colors, such as 'White, Beige, or Yellow'.")
+        case .second:
+            return String(localized: "Swap it for \(colors) to go with the first piece.",
+                          comment: "Suggestion for the second piece. The variable is a list of colors, such as 'White, Beige, or Yellow'.")
+        }
+    }
+
+    private static func matcherPiece(_ piece: ClothingPiece) -> ColorMatcher.Piece? {
+        guard let name = piece.colorName else { return nil }
         let color = piece.color.resolve(in: EnvironmentValues())
-        func channel(_ value: Float) -> Int { Int((min(max(value, 0), 1) * 255).rounded()) }
-        return LabColor(hex: String(format: "#%02X%02X%02X", channel(color.red), channel(color.green), channel(color.blue)))
+        return ColorMatcher.Piece(name: name, red: Double(color.red), green: Double(color.green), blue: Double(color.blue))
     }
 
     // MARK: - دورة حياة الشاشة
     func onAppear() async {
         await camera.start()
+        guidance.start(frames: camera.frameFeed)
     }
 
     func onDisappear() {
+        guidance.stop()
         camera.stop()
     }
 
@@ -69,7 +154,12 @@ final class TwoPieceCaptureViewModel {
         guard canCapture else { return }
         // الزر يتعطل طول التحليل، ويرجع يشتغل بعده حتى لو فشل
         isCapturing = true
-        defer { isCapturing = false }
+        // التوجيه يسكت طول التصوير والتحليل، ويرجع بعده (إلا لو انتقلنا لشاشة النتيجة)
+        guidance.pause()
+        defer {
+            isCapturing = false
+            if !goToResult { guidance.resume() }
+        }
 
         // إعادة التصوير: نمسح القطعة الحالية بس (نوعها ونقشتها)، والثانية ما تمس الأولى
         clearCurrentPiece()
@@ -81,7 +171,7 @@ final class TwoPieceCaptureViewModel {
         }
 
         // على الجوال: لو فشلت الصورة نطلب إعادة التصوير، بدون أي بيانات تجريبية
-        guard let image = await camera.capturePhoto() else {
+        guard let image = await camera.capturePhoto(flashMode: flashMode) else {
             showRetry()
             return
         }

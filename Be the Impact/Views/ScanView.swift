@@ -1,4 +1,5 @@
 import SwiftUI
+import AVKit  // لأزرار التصوير الجانبية (onCameraCaptureEvent)
 
 struct ScanView: View {
     /// يرجع للرئيسية من صفحة النتيجة
@@ -9,6 +10,8 @@ struct ScanView: View {
     var body: some View {
         VStack(spacing: 24) {
             cameraCard
+                // التوجيه مكتوب بخط كبير فوق الكاميرا، مع اهتزاز خفيف لما يصير الوضع مناسب
+                .framingGuidanceOverlay(viewModel.guidance)
 
             // حالة التحليل أو طلب إعادة التصوير بس، النتيجة تنعرض في ResultView
             if let statusText = viewModel.statusText {
@@ -25,8 +28,30 @@ struct ScanView: View {
         .background(AppColors.background)
         .navigationTitle(Text("Scan a Piece", comment: "Home card title. Opens the camera to scan one clothing piece."))
         .navigationBarTitleDisplayMode(.inline)
+        .toolbar {
+            // زر تشغيل وإيقاف التوجيه الصوتي، بجانب الفلاش مثل شاشة القطعتين
+            if viewModel.guidance.isAvailable {
+                ToolbarItem(placement: .topBarTrailing) {
+                    FramingGuidanceToggle(guidance: viewModel.guidance)
+                }
+                .sharedBackgroundVisibility(.hidden)
+            }
+            // زر الفلاش يطلع بس لو الجهاز فيه فلاش، بنفس شكل شاشة القطعتين
+            if viewModel.isFlashAvailable {
+                ToolbarItem(placement: .topBarTrailing) {
+                    flashButton
+                }
+                // نخفي خلفية الشريط عشان تبان دائرة الزجاج حقتنا بس
+                .sharedBackgroundVisibility(.hidden)
+            }
+        }
         .task { await viewModel.onAppear() }
         .onDisappear { viewModel.onDisappear() }
+        // أزرار الصوت (رفع أو خفض) تصوّر مثل زر الشاشة، صورة وحدة لما يرفع المستخدم إصبعه
+        .onCameraCaptureEvent(isEnabled: viewModel.isHardwareCaptureEnabled) { event in
+            guard event.phase == .ended, viewModel.canCapture else { return }
+            Task { await viewModel.capture() }
+        }
         .navigationDestination(isPresented: $viewModel.goToResult) {
             if let result = viewModel.result {
                 ResultView(viewModel: ResultViewModel(result: result), onHome: onHome)
@@ -73,6 +98,25 @@ struct ScanView: View {
         .clipShape(RoundedRectangle(cornerRadius: 28))
     }
 
+    // MARK: - زر الفلاش
+
+    private var flashButton: some View {
+        Button {
+            viewModel.cycleFlashMode()
+        } label: {
+            Image(systemName: viewModel.flashSymbolName)
+                .font(.system(size: 17, weight: .semibold))
+                .foregroundStyle(AppColors.primary)
+                .frame(width: 44, height: 44)
+                .glassBackground(in: Circle())
+                .contentShape(Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(Text("Flash", comment: "VoiceOver label for the flash mode button on the camera screen."))
+        .accessibilityValue(viewModel.flashModeText)
+        .accessibilityHint(Text("Changes the flash mode", comment: "VoiceOver hint for the flash button. Tapping it cycles between auto, on, and off."))
+    }
+
     // MARK: - زر التصوير
 
     private var shutterButton: some View {
@@ -90,6 +134,7 @@ struct ScanView: View {
         .disabled(!viewModel.canCapture)
         .opacity(viewModel.canCapture ? 1 : 0.4)
         .accessibilityLabel(Text("Photograph the Piece", comment: "VoiceOver label for the shutter button on the single-piece scan screen."))
+        .accessibilityHint(Text("You can also take the photo with a volume button", comment: "VoiceOver hint for the shutter button. Pressing the side volume up or down button also takes the photo."))
     }
 }
 
