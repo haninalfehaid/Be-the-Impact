@@ -2,6 +2,7 @@
 //  View
 
 import SwiftUI
+import AVKit  // لأزرار التصوير الجانبية (onCameraCaptureEvent)
 
 struct TwoPieceCaptureView: View {
     @State private var viewModel = TwoPieceCaptureViewModel()
@@ -22,6 +23,24 @@ struct TwoPieceCaptureView: View {
                         dismiss()
                     }
                     Spacer()
+
+                    // زر الفلاش يطلع بس لو الجهاز فيه فلاش
+                    if viewModel.isFlashAvailable {
+                        Button {
+                            viewModel.cycleFlashMode()
+                        } label: {
+                            Image(systemName: viewModel.flashSymbolName)
+                                .font(.system(size: 17, weight: .semibold))
+                                .foregroundStyle(AppColors.primary)
+                                .frame(width: 44, height: 44)
+                                .glassBackground(in: Circle())
+                                .contentShape(Circle())
+                        }
+                        .buttonStyle(.plain)
+                        .accessibilityLabel(Text("Flash", comment: "VoiceOver label for the flash mode button on the camera screen."))
+                        .accessibilityValue(viewModel.flashModeText)
+                        .accessibilityHint(Text("Changes the flash mode", comment: "VoiceOver hint for the flash button. Tapping it cycles between auto, on, and off."))
+                    }
                 }
             }
 
@@ -61,6 +80,7 @@ struct TwoPieceCaptureView: View {
                 Task { await viewModel.capturePhoto() }
             }
             .disabled(!viewModel.canCapture)
+            .accessibilityHint(Text("You can also take the photo with a volume button", comment: "VoiceOver hint for the shutter button. Pressing the side volume up or down button also takes the photo."))
             .frame(maxWidth: .infinity)
         }
         .padding(.horizontal, 20)
@@ -75,6 +95,11 @@ struct TwoPieceCaptureView: View {
         // MARK: الكاميرا والتنقل
         .task { await viewModel.onAppear() }
         .onDisappear { viewModel.onDisappear() }
+        // أزرار الصوت (رفع أو خفض) تصوّر مثل زر الشاشة، صورة وحدة لما يرفع المستخدم إصبعه
+        .onCameraCaptureEvent(isEnabled: viewModel.isHardwareCaptureEnabled) { event in
+            guard event.phase == .ended, viewModel.canCapture else { return }
+            Task { await viewModel.capturePhoto() }
+        }
         .navigationDestination(isPresented: $viewModel.goToResult) {
             if let result = viewModel.matchResult {
                 MatchResultPage(result: result, onNewPieces: viewModel.reset)

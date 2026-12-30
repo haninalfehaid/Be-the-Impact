@@ -5,6 +5,20 @@
 @preconcurrency import AVFoundation
 import UIKit
 
+/// أوضاع الفلاش اللي يقدر المستخدم يختارها
+enum CameraFlashMode {
+    case auto, on, off
+
+    /// الوضع المقابل في AVFoundation
+    var avFlashMode: AVCaptureDevice.FlashMode {
+        switch self {
+        case .auto: .auto
+        case .on:   .on
+        case .off:  .off
+        }
+    }
+}
+
 @MainActor
 @Observable
 final class CameraService: NSObject {
@@ -20,6 +34,8 @@ final class CameraService: NSObject {
     var isRunning = false
     /// هل المستخدم رفض إذن الكاميرا
     var permissionDenied = false
+    /// هل الكاميرا الخلفية فيها فلاش (false في المحاكي أو الأجهزة اللي ما فيها فلاش)
+    var hasFlash = false
 
     /// المحاكي ما فيه كاميرا، فترجع false
     var isAvailable: Bool { AVCaptureDevice.default(for: .video) != nil }
@@ -57,11 +73,17 @@ final class CameraService: NSObject {
     }
 
     /// يلتقط صورة ويرجعها. لو الكاميرا مو شغالة يرجع nil
-    func capturePhoto() async -> UIImage? {
+    func capturePhoto(flashMode: CameraFlashMode = .auto) async -> UIImage? {
         guard isRunning, photoContinuation == nil else { return nil }
+        // لازم إعدادات جديدة لكل صورة، أبل ما تسمح نعيد استخدامها
+        let settings = AVCapturePhotoSettings()
+        // نستخدم الوضع بس لو الجهاز يدعمه، وإلا يبقى الافتراضي (بدون فلاش) عشان ما يطيح التطبيق
+        if photoOutput.supportedFlashModes.contains(flashMode.avFlashMode) {
+            settings.flashMode = flashMode.avFlashMode
+        }
         return await withCheckedContinuation { continuation in
             photoContinuation = continuation
-            photoOutput.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
+            photoOutput.capturePhoto(with: settings, delegate: self)
         }
     }
 
@@ -77,6 +99,7 @@ final class CameraService: NSObject {
         if session.canAddInput(input) { session.addInput(input) }
         if session.canAddOutput(photoOutput) { session.addOutput(photoOutput) }
         session.commitConfiguration()
+        hasFlash = device.hasFlash
         isConfigured = true
     }
 }

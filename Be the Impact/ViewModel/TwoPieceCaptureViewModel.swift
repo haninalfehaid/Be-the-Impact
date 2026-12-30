@@ -29,6 +29,45 @@ final class TwoPieceCaptureViewModel {
     /// زر التصوير يتعطل لو المستخدم رفض إذن الكاميرا
     var canCapture: Bool { !isCapturing && !camera.permissionDenied }
 
+    /// أزرار الصوت تصوّر بس والكاميرا شغالة وما فيه نتيجة معروضة،
+    /// وإلا ترجع لوظيفتها العادية (رفع وخفض الصوت)
+    var isHardwareCaptureEnabled: Bool { camera.isRunning && !goToResult }
+
+    // MARK: - الفلاش
+    /// وضع الفلاش. ما ينمسح بين القطعة الأولى والثانية
+    var flashMode: CameraFlashMode = .auto
+
+    /// زر الفلاش يختفي لو الجهاز ما فيه فلاش
+    var isFlashAvailable: Bool { camera.hasFlash }
+
+    /// أيقونة SF Symbol لكل وضع
+    var flashSymbolName: String {
+        switch flashMode {
+        case .auto: "bolt.badge.automatic.fill"
+        case .on:   "bolt.fill"
+        case .off:  "bolt.slash.fill"
+        }
+    }
+
+    /// القيمة اللي يقرأها VoiceOver للزر
+    var flashModeText: String {
+        switch flashMode {
+        case .auto: String(localized: "Auto", comment: "VoiceOver value of the flash button when the flash mode is automatic.")
+        case .on:   String(localized: "On", comment: "VoiceOver value of the flash button when the flash is always on.")
+        case .off:  String(localized: "Off", comment: "VoiceOver value of the flash button when the flash is off.")
+        }
+    }
+
+    /// يبدّل الوضع: تلقائي ← مفعّل ← مغلق ← تلقائي، ويقرأ الوضع الجديد
+    func cycleFlashMode() {
+        switch flashMode {
+        case .auto: flashMode = .on
+        case .on:   flashMode = .off
+        case .off:  flashMode = .auto
+        }
+        announce(flashModeText)
+    }
+
     /// بيانات شاشة نتيجة التناسق، من القطعتين اللي تصوروا
     var matchResult: MatchResult? {
         guard let firstPiece, let secondPiece else { return nil }
@@ -123,7 +162,7 @@ final class TwoPieceCaptureViewModel {
         }
 
         // على الجوال: لو فشلت الصورة نطلب إعادة التصوير، بدون أي بيانات تجريبية
-        guard let image = await camera.capturePhoto() else {
+        guard let image = await camera.capturePhoto(flashMode: flashMode) else {
             showRetry()
             return
         }

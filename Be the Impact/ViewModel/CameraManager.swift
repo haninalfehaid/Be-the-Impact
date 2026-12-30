@@ -9,6 +9,7 @@ final class CameraManager: NSObject, ObservableObject {
     private let output = AVCapturePhotoOutput()            // يلتقط الصورة
     private let queue = DispatchQueue(label: "camera.queue") // مسار خلفي
     private var waiting: CheckedContinuation<Data?, Never>? // اللي ينتظر الصورة
+    private(set) var hasFlash = false                      // هل العدسة الخلفية فيها فلاش؟
 
     func start() async {
         // يطلب الإذن
@@ -33,6 +34,7 @@ final class CameraManager: NSObject, ObservableObject {
                 connection.videoRotationAngle = 90
             }
             session.commitConfiguration()
+            hasFlash = device.hasFlash
         }
 
         // يشغل الكاميرا في الخلفية
@@ -54,12 +56,17 @@ final class CameraManager: NSObject, ObservableObject {
     }
 
     // يلتقط صورة وينتظرها
-    func capture() async -> Data? {
+    func capture(flashMode: CameraFlashMode = .auto) async -> Data? {
         guard isRunning, waiting == nil,
               output.connection(with: .video)?.isActive == true else { return nil }
+        let settings = AVCapturePhotoSettings()
+        // نستخدم الوضع بس لو الجهاز يدعمه، عشان ما يطيح التطبيق
+        if output.supportedFlashModes.contains(flashMode.avFlashMode) {
+            settings.flashMode = flashMode.avFlashMode
+        }
         return await withCheckedContinuation { continuation in
             waiting = continuation
-            output.capturePhoto(with: AVCapturePhotoSettings(), delegate: self)
+            output.capturePhoto(with: settings, delegate: self)
         }
     }
 
