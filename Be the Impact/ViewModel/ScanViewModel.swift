@@ -167,11 +167,15 @@ final class ScanViewModel {
             // نخزن القيم الثابتة، والترجمة في ResultViewModel للعرض بس
             typeLabel: type.label,
             colorName: color?.name,
+            isColorSure: color?.isNameSure ?? true,
             colorHex: color.map(Self.hex) ?? Self.unclearColorHex,
             pattern: pattern,
             // nil = ما قدرنا نحدد لون القطعة
             match: color.flatMap {
-                ColorMatcher.suggestionText(for: ColorMatcher.Piece(name: $0.name, red: $0.red, green: $0.green, blue: $0.blue))
+                // new add haneen
+                // الجينز الأزرق يمشي مع أغلب الألوان، فنرسله للاقتراحات باسم "أزرق جينز"
+                let matchName = $0.name == .blue && pattern == .denim ? .denimBlue : $0.name
+                return ColorMatcher.suggestionText(for: ColorMatcher.Piece(name: matchName, red: $0.red, green: $0.green, blue: $0.blue))
             }
         )
         // الكاميرا توقف في صفحة النتيجة

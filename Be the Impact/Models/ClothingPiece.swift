@@ -9,6 +9,8 @@ struct ClothingPiece: Identifiable {
     var image: UIImage?     // الصورة اللي التقطتها الكاميرا
     /// اللون كقيمة ثابتة، مثال: .navy (nil = غير واضح)
     var colorName: GarmentColorName?
+    /// false = أقرب لون عند المودل، ونعرض قبله "غالباً"
+    var isColorSure = true
     var color: Color        // اللون اللي يطلع في المربع الصغير
     /// النقشة كقيمة ثابتة من مودل ClothingPatterns، مثال: .striped أو .unclear
     var pattern: ClothingPattern
@@ -20,7 +22,7 @@ struct ClothingPiece: Identifiable {
     /// نوع القطعة بلغة التطبيق، مثال: "تيشيرت" / "T-shirt"
     var typeName: String? { classification?.localizedName }
     /// اسم اللون بلغة التطبيق، أو "غير واضح"
-    var colorDisplayName: String { colorName?.localizedName ?? GarmentColorName.unclearName }
+    var colorDisplayName: String { colorName?.displayName(isSure: isColorSure) ?? GarmentColorName.unclearName }
     /// اسم النقشة بلغة التطبيق، أو "غير واضحة"
     var patternDisplayName: String { pattern.localizedName }
 
@@ -28,7 +30,12 @@ struct ClothingPiece: Identifiable {
     /// مثال: "قميص، اللون: أزرق ملكي، النقشة: مخططة"
     /// ما فيه "القطعة الأولى" لأن عنوان البطاقة وصفحة التناسق فيه من قبل
     /// جملة كاملة لكل حالة، مو كلمات مركبة على بعض
+    /// لو اللون مو أكيد نضيف بعدها نصيحة الإضاءة
     var summary: String {
+        isColorSure ? details : "\(details). \(GarmentColorName.betterLightTip)"
+    }
+
+    private var details: String {
         if let typeName {
             return String(localized: "\(typeName), Color: \(colorDisplayName), Pattern: \(patternDisplayName)",
                           comment: "Summary of a captured clothing piece. Variables in order: clothing type, color name, pattern name.")

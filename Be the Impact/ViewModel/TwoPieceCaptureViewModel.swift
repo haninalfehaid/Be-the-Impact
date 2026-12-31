@@ -134,7 +134,10 @@ final class TwoPieceCaptureViewModel {
     private static func matcherPiece(_ piece: ClothingPiece) -> ColorMatcher.Piece? {
         guard let name = piece.colorName else { return nil }
         let color = piece.color.resolve(in: EnvironmentValues())
-        return ColorMatcher.Piece(name: name, red: Double(color.red), green: Double(color.green), blue: Double(color.blue))
+        // new add haneen
+        // الجينز الأزرق يمشي مع أغلب الألوان، فنرسله للتنسيق باسم "أزرق جينز"
+        let matchName = name == .blue && piece.pattern == .denim ? .denimBlue : name
+        return ColorMatcher.Piece(name: matchName, red: Double(color.red), green: Double(color.green), blue: Double(color.blue))
     }
 
     // MARK: - دورة حياة الشاشة
@@ -194,6 +197,7 @@ final class TwoPieceCaptureViewModel {
             image: image,
             // قيمة ثابتة، nil = غير واضح
             colorName: garmentColor?.name,
+            isColorSure: garmentColor?.isNameSure ?? true,
             color: garmentColor.map { Color(.sRGB, red: $0.red, green: $0.green, blue: $0.blue) } ?? AppColors.gray2,
             pattern: pattern,
             classification: classification

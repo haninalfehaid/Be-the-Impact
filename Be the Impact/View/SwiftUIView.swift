@@ -15,13 +15,21 @@ struct ResultView: View {
                     Text("Piece Type", comment: "Scan result row label for the clothing type.")
                 }
                 LabeledContent {
-                    HStack(spacing: 10) {
-                        value(viewModel.colorName)
-                        // لون القطعة الحقيقي – لا يتغير. الحد الخفيف يخليه يبان لو قريب من لون البطاقة
-                        Circle()
-                            .fill(viewModel.color)
-                            .stroke(AppColors.swatchBorder, lineWidth: 1)
-                            .frame(width: 22, height: 22)
+                    VStack(alignment: .trailing, spacing: 4) {
+                        HStack(spacing: 10) {
+                            value(viewModel.colorName)
+                            // لون القطعة الحقيقي – لا يتغير. الحد الخفيف يخليه يبان لو قريب من لون البطاقة
+                            Circle()
+                                .fill(viewModel.color)
+                                .stroke(AppColors.swatchBorder, lineWidth: 1)
+                                .frame(width: 22, height: 22)
+                        }
+                        // اللون مو أكيد
+                        if let tip = viewModel.colorTip {
+                            Text(tip)
+                                .font(.footnote)
+                                .foregroundStyle(AppColors.secondaryText)
+                        }
                     }
                 } label: {
                     Text("Color", comment: "Scan result row label for the detected color.")

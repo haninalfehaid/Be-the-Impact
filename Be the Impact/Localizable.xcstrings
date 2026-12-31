@@ -145,6 +145,17 @@
         }
       }
     },
+    "Blue" : {
+      "comment" : "Color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "أزرق"
+          }
+        }
+      }
+    },
     "Blue, vertical stripes" : {
       "comment" : "Sample data for previews: description of a clothing piece.",
       "localizations" : {
@@ -1276,6 +1287,17 @@
         }
       }
     },
+    "Probably %@" : {
+      "comment" : "Shown and spoken when the app is not sure about the color. The variable is the color name.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "غالباً %@"
+          }
+        }
+      }
+    },
     "Purple" : {
       "comment" : "Color name.",
       "localizations" : {
@@ -1554,6 +1576,17 @@
           "stringUnit" : {
             "state" : "machine_translated",
             "value" : "تيشيرت"
+          }
+        }
+      }
+    },
+    "Take the photo in better light." : {
+      "comment" : "Tip shown and spoken after the color when the app is not sure about it.",
+      "localizations" : {
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "صوّر بإضاءة أفضل."
           }
         }
       }
